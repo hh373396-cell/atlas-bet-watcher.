@@ -39,3 +39,5 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - The model remains experimental; synthetic tests establish code behaviour, not betting accuracy.
 
 - Extracted fixture matching into a separately tested module: exact normalized participant pair and kickoff within six hours; ambiguous/fuzzy matches are rejected.
+
+- Added rolling-style reliability diagnostics to the chronological backtest: 10-bin expected calibration error (ECE), observed-vs-predicted bin rates and baseline ECE. A dedicated calibration agent vetoes materially worse calibration; report now shows Brier, log-loss and ECE against baseline.
