@@ -1,0 +1,7 @@
+name = "atlas-bet-watcher-api"
+main = "index-v2-paged.js"
+compatibility_date = "2026-12-22"
+workers_dev = true
+
+[observability]
+enabled = true
