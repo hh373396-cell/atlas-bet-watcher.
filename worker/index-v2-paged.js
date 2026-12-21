@@ -2,6 +2,7 @@ const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GE
 function json(data,status=200,extra={}){return new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra}})}
 function same(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s}
+function validUtcInstant(s){if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s))return false;const d=new Date(s);return Number.isFinite(d.getTime())&&d.toISOString().slice(0,19)+'Z'===s}
 export default{async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  if(req.method!=='GET')return json({error:'Método no permitido.'},405);
@@ -35,8 +36,8 @@ export default{async fetch(req,env){
   else if(u.pathname==='/api/markets'){path='/v4/markets';p.set('language','es');cacheKey=new Request('https://atlas-cache/markets-es-v2')}
   else if(u.pathname==='/api/fixtures'){
    const sport=u.searchParams.get('sportId')||'',from=u.searchParams.get('from')||'',to=u.searchParams.get('to')||'';
-   if(!/^\d+$/.test(sport)||!/^\d{4}-\d{2}-\d{2}T00:00:00Z$/.test(from)||!/^\d{4}-\d{2}-\d{2}T23:59:59Z$/.test(to))return json({error:'Parámetros de eventos no válidos.'},400);
-   const a=Date.parse(from),b=Date.parse(to);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b-a>7*86400000)return json({error:'Intervalo máximo siete días.'},400);
+   if(!/^\d+$/.test(sport)||!validUtcInstant(from)||!validUtcInstant(to))return json({error:'Parámetros de eventos no válidos (ISO UTC).'},400);
+   const a=Date.parse(from),b=Date.parse(to);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b-a>7*86400000+3600000)return json({error:'Intervalo máximo siete días.'},400);
    path='/v4/fixtures';p.set('sportId',sport);p.set('from',from);p.set('to',to);p.set('statusId','0');p.set('hasOdds','true');p.set('language','es');
   }else if(u.pathname==='/api/odds'){
    const id=u.searchParams.get('fixtureId')||'';if(!/^[A-Za-z0-9_-]{4,100}$/.test(id))return json({error:'Fixture ID no válido.'},400);
