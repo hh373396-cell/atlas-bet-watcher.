@@ -15,6 +15,9 @@
   const calibrationOk=b.status==='TIME_ORDERED_BACKTEST_100_PLUS'&&Number(b.samples)>=100&&finite(b.brier)&&finite(b.baselineBrier)&&finite(b.logLoss)&&finite(b.baselineLogLoss)&&b.brier<b.baselineBrier&&b.logLoss<b.baselineLogLoss;
   agents.push(mk('Agente de validación y calibración',calibrationOk,
    calibrationOk?'Backtest cronológico de '+b.samples+' casos: Brier y log-loss mejoran la referencia.':'El modelo no demuestra mejora simultánea en Brier y log-loss con al menos 100 casos cronológicos.',true));
+  const calibrationQualityOk=Number(b.samples)>=100&&finite(b.ece)&&finite(b.baselineEce)&&b.ece<=0.20&&b.ece<=b.baselineEce+0.03;
+  agents.push(mk('Agente de calibración probabilística',calibrationQualityOk,
+   calibrationQualityOk?'Error de calibración ECE '+b.ece.toFixed(3)+' dentro del límite y sin empeorar materialmente la referencia ('+b.baselineEce.toFixed(3)+').':'Calibración ECE ausente, muestra insuficiente o error superior al límite/referencia.',true));
   const intervalsOk=keys.every(k=>Array.isArray(iv[k])&&iv[k].length===2&&finite(iv[k][0])&&finite(iv[k][1])&&iv[k][0]>=0&&iv[k][1]<=1&&iv[k][0]<=iv[k][1]);
   const redOk=simOk&&intervalsOk&&finite(f.lambdaHome)&&finite(f.lambdaAway)&&f.lambdaHome>0&&f.lambdaAway>0&&f.lambdaHome<=8&&f.lambdaAway<=8&&finite(b.brier)&&finite(b.logLoss);
   agents.push(mk('Agente auditor adversarial',redOk,
@@ -25,7 +28,7 @@
   agents.push(mk('Agente de riesgo y cumplimiento',true,
    'Sin colocación automática de apuestas; sin garantías; los bloqueos y la revisión humana prevalecen.'));
   const dataBlocked=agents.some(x=>x.blocker&&x.status==='BLOCKED'&&['Agente de integridad y procedencia','Agente estadístico','Agente auditor adversarial','Agente de integridad del mercado'].includes(x.name));
-  const modelBlocked=agents.some(x=>x.blocker&&x.status==='BLOCKED'&&x.name==='Agente de validación y calibración');
+  const modelBlocked=agents.some(x=>x.blocker&&x.status==='BLOCKED'&&['Agente de validación y calibración','Agente de calibración probabilística'].includes(x.name));
   const verdict=dataBlocked?'INSUFFICIENT_DATA':modelBlocked?'PASS':'WATCH';
   return{verdict,agents,summary:verdict==='WATCH'?'Todos los controles han pasado. Mantener en vigilancia; no es una recomendación de apuesta.':verdict==='PASS'?'Descartar: el modelo no ha demostrado suficiente rendimiento predictivo.':'Análisis bloqueado: falta evidencia verificable o un control de integridad ha fallado.',generatedAt:new Date().toISOString()};
  }
