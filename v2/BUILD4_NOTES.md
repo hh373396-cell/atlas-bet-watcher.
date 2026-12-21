@@ -37,3 +37,5 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - Quote rows and anomaly reports now expose source update timestamps. Outliers remain possible anomalies, never confirmed feed errors or guaranteed value.
 - New automated tests cover agent vetoes, model calibration gates, market grouping, duplicate bookmakers, stale prices and timestamp skew.
 - The model remains experimental; synthetic tests establish code behaviour, not betting accuracy.
+
+- Extracted fixture matching into a separately tested module: exact normalized participant pair and kickoff within six hours; ambiguous/fuzzy matches are rejected.
