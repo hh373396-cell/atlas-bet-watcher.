@@ -29,6 +29,8 @@ export default{async fetch(req,env){
    path=route==='statistics'?'fixtures/statistics':route;p.set('fixture',id);
    cacheKey=new Request('https://atlas-cache/football-'+route+'-'+id);ttl=route==='injuries'?14400:route==='lineups'?900:3600;
   }else return json({error:'Ruta de fútbol no disponible.'},404);
+ }else if(u.pathname==='/api/openfootball/history'){
+  provider='openfootball';const files={es1:'es.1.json',en1:'en.1.json',de1:'de.1.json',it1:'it.1.json',fr1:'fr.1.json'},code=u.searchParams.get('league')||'';path=files[code];if(!path)return json({error:'Competición histórica abierta no disponible.'},400);cacheKey=new Request('https://atlas-cache/openfootball-2025-26-'+code);ttl=86400;
  }else{
   if(!env.ODDSPAPI_KEY)return json({error:'Falta ODDSPAPI_KEY en Cloudflare.'},503);
   if(u.pathname==='/api/account')path='/v4/account';
@@ -46,8 +48,8 @@ export default{async fetch(req,env){
  }
  if(cacheKey&&globalThis.caches?.default){const cached=await caches.default.match(cacheKey);if(cached)return new Response(cached.body,{status:cached.status,headers:{...Object.fromEntries(cached.headers),...cors}})}
  if(provider==='odds')p.set('apiKey',env.ODDSPAPI_KEY);
- const base=provider==='football'?'https://v3.football.api-sports.io/':'https://api.oddspapi.io';
- const target=provider==='football'?base+path+(p.toString()?'?'+p:''):base+path+'?'+p;
+ const base=provider==='football'?'https://v3.football.api-sports.io/':provider==='openfootball'?'https://raw.githubusercontent.com/openfootball/football.json/f27dcbef681db2c3195f9def62316ce497278781/2025-26/':'https://api.oddspapi.io';
+ const target=provider==='football'?base+path+(p.toString()?'?'+p:''):provider==='openfootball'?base+path:base+path+'?'+p;
  let upstream;try{upstream=await fetch(target,{headers:provider==='football'?{Accept:'application/json','x-apisports-key':env.APISPORTS_KEY}:{Accept:'application/json'},signal:AbortSignal.timeout(15000)})}catch{return json({error:'El proveedor no respondió a tiempo.'},502)}
  let body=await upstream.text();
  if(provider==='odds'&&path==='/v4/account'&&upstream.ok){try{const account=JSON.parse(body);if(account&&typeof account==='object')delete account.api_key;body=JSON.stringify(account)}catch{return json({error:'Respuesta de cuenta no válida.'},502)}}
