@@ -1,0 +1,18 @@
+name: Atlas v2 release checks
+on:
+  push:
+    branches: [v2-build]
+  pull_request:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check v2/app-release.js
+      - run: node --check v2/model-v2.js
+      - run: npm test
+        working-directory: worker
