@@ -91,3 +91,5 @@
 
 - [ ] Backtest reports probability calibration (ECE) and reliability bins alongside Brier/log-loss.
 - [ ] Calibration agent rejects missing ECE or materially worse calibration than baseline.
+
+- [ ] Radar date range respects local calendar days and converts boundaries to UTC; fixture lookup uses Europe/Madrid date and kickoff identity.
