@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check v2/app-release2.js
+      - run: node --check v2/app-release4.js
       - run: node --check v2/model-release.js
       - run: node --check worker/index-v2-paged.js
       - run: npm test
