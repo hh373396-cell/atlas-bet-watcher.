@@ -52,3 +52,24 @@
 - [ ] No paid dependency introduced without explicit approval.
 - [ ] Existing v1.3.3 can be restored.
 - [ ] Full regression suite passes before publishing.
+
+
+## Detector de fallas / anomalías
+- [ ] Detects price differences only for exactly matched event/market/period/line/selection definitions.
+- [ ] Rejects stale, suspended, inactive, malformed, incomplete or timestamp-skewed quotes.
+- [ ] Distinguishes outlier/feed error from confirmed market discrepancy.
+- [ ] Any arbitrage calculation includes all outcomes, rounding and known costs/limits.
+- [ ] Every alert includes evidence, source, timestamp, calculation and status.
+- [ ] Expired findings are removed from active list and retained in audit history.
+- [ ] Duplicate alerts are deduplicated and re-opened only on material evidence change.
+
+## Atlas Live mini-screen
+- [ ] Compact panel is collapsible and usable on iPhone.
+- [ ] Shows selected event and actual backend analysis stage.
+- [ ] Timeline entries are timestamped and tied to real jobs/source results.
+- [ ] Simulation progress reflects actual completed/total runs.
+- [ ] Model revisions show model version and reason.
+- [ ] Provider connection, quota, freshness and partial-data states are visible.
+- [ ] Disconnection/paused state is explicit; no fake "live" animation.
+- [ ] User can expand to detailed report and inspect audit trail.
+- [ ] No secrets or unnecessary personal data exposed.
