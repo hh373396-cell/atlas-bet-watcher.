@@ -26,3 +26,14 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - Added worker/wrangler.toml and a manual GitHub Actions deployment workflow restricted to branch v2-build.
 - Deployment requires five GitHub Actions secrets and explicit typed confirmation DEPLOY-V2; no secret values are committed to the repository.
 - iPhone setup instructions: v2/DEPLOY_FROM_IPHONE_ES.md.
+
+
+## Multi-agent and market-audit hardening
+- Added six deterministic, auditable reviewers: event/data provenance, statistical simulation, model validation/calibration, adversarial red-team, market integrity and risk/compliance, coordinated by a veto-capable supervisor.
+- Supervisor requires at least 1,000 scenarios, valid normalized 1X2 probabilities, a chronological backtest of at least 100 cases, and improvement over the baseline on both Brier score and log-loss.
+- Red-team rejects incoherent probability ranges, confidence intervals, expected-goal rates and missing validation metrics.
+- Event matching now requires an exact normalized participant pair; fuzzy substring matching was removed to reduce false fixture links.
+- Extracted a separately tested market-audit engine. It requires three distinct bookmakers, the same market/period/handicap/selection, active/fresh mapped prices and no more than 30 seconds timestamp skew. Duplicate prices from one bookmaker cannot satisfy the comparison.
+- Quote rows and anomaly reports now expose source update timestamps. Outliers remain possible anomalies, never confirmed feed errors or guaranteed value.
+- New automated tests cover agent vetoes, model calibration gates, market grouping, duplicate bookmakers, stale prices and timestamp skew.
+- The model remains experimental; synthetic tests establish code behaviour, not betting accuracy.
