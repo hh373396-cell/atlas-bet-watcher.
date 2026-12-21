@@ -88,3 +88,6 @@
 - [ ] Agent unit tests and the complete CI suite pass before release.
 
 - [ ] Event identity requires exact normalized participant pair and kickoff time within six hours; fuzzy matches are rejected.
+
+- [ ] Backtest reports probability calibration (ECE) and reliability bins alongside Brier/log-loss.
+- [ ] Calibration agent rejects missing ECE or materially worse calibration than baseline.
