@@ -33,12 +33,13 @@
   const mean=(a,k)=>a.length?a.reduce((s,x)=>s+x[k],0)/a.length:null,cal=calibration(calibrationItems),baseCal=calibration(baselineItems);
   return{samples:scores.length,brier:mean(scores,'brier'),logLoss:mean(scores,'logloss'),baselineBrier:mean(baseScores,'brier'),baselineLogLoss:mean(baseScores,'logloss'),ece:cal.ece,baselineEce:baseCal.ece,calibrationBins:cal.bins,baselineCalibrationBins:baseCal.bins,status:scores.length>=100?'TIME_ORDERED_BACKTEST_100_PLUS':'INSUFFICIENT_BACKTEST_SAMPLE'};
  }
+ function validationStatus(bt){return bt?.status==='TIME_ORDERED_BACKTEST_100_PLUS'&&bt.brier<bt.baselineBrier&&bt.logLoss<bt.baselineLogLoss?'PROMISING_NOT_CALIBRATED':'NOT_VALIDATED'}
  function forecast(fixtures,homeId,awayId,before,seed,scenarios=10000){
   const r=rates(fixtures,homeId,awayId,before),n=Math.max(1000,Math.min(100000,Math.floor(scenarios))),random=rng(Number(seed)||20261222),c={home:0,draw:0,away:0,btts:0,over25:0};
   for(let i=0;i<n;i++){const h=poissonSample(r.lambdaHome,random),a=poissonSample(r.lambdaAway,random);if(h>a)c.home++;else if(h===a)c.draw++;else c.away++;if(h>0&&a>0)c.btts++;if(h+a>=3)c.over25++}
   const probabilities={},intervals={};for(const k in c){probabilities[k]=c[k]/n;intervals[k]=wilson(c[k],n)}
   const bt=backtest(fixtures);
-  return{...r,scenarios:n,seed:Number(seed)||20261222,probabilities,intervals,backtest:bt,model:'ATLAS-FOOTBALL-POISSON-0.2',validation:bt.status==='TIME_ORDERED_BACKTEST_100_PLUS'&&bt.brier<bt.baselineBrier&&bt.logLoss<bt.baselineLogLoss?'PROMISING_NOT_CALIBRATED':'NOT_VALIDATED',limitations:'Poisson experimental con ajuste de fuerza local/visitante y suavizado. Los intervalos Wilson del 95% reflejan únicamente el error de muestreo Monte Carlo; no incluyen la incertidumbre del modelo, de los datos ni de factores ausentes. El backtest temporal es una comprobación inicial, no una calibración completa ni garantía. Sin lesiones, alineaciones, árbitros ni ajuste de jugadores. No usar para recomendar apuestas.'};
+  return{...r,scenarios:n,seed:Number(seed)||20261222,probabilities,intervals,backtest:bt,model:'ATLAS-FOOTBALL-POISSON-0.2',validation:validationStatus(bt),limitations:'Poisson experimental con ajuste de fuerza local/visitante y suavizado. Los intervalos Wilson del 95% reflejan únicamente el error de muestreo Monte Carlo; no incluyen la incertidumbre del modelo, de los datos ni de factores ausentes. El backtest temporal es una comprobación inicial, no una calibración completa ni garantía. Sin lesiones, alineaciones, árbitros ni ajuste de jugadores. No usar para recomendar apuestas.'};
  }
- root.AtlasModel={forecast};
+ root.AtlasModel={forecast,validationStatus};
 })(globalThis);
