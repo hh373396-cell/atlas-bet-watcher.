@@ -41,3 +41,5 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - Extracted fixture matching into a separately tested module: exact normalized participant pair and kickoff within six hours; ambiguous/fuzzy matches are rejected.
 
 - Added rolling-style reliability diagnostics to the chronological backtest: 10-bin expected calibration error (ECE), observed-vs-predicted bin rates and baseline ECE. A dedicated calibration agent vetoes materially worse calibration; report now shows Brier, log-loss and ECE against baseline.
+
+- Radar date filters now convert the user's local calendar-day boundaries to UTC instants, while football fixture lookup derives the calendar date in Europe/Madrid. Worker validates ISO UTC instants and caps the search window at seven calendar days (with DST allowance).
