@@ -1,43 +1,49 @@
 # ATLAS BET WATCHER 2.0 — Multi-agent review
 
 ## Purpose
-Atlas runs a sequence of specialist reviewers for each event analysis. The reviewers are independent software modules with explicit inputs, outputs, evidence and veto rules. The supervisor never converts a forecast into an automatic bet.
+Atlas runs specialist reviewers for each event analysis. Every reviewer has explicit inputs, a machine-readable result, evidence and veto rules. The supervisor never converts a forecast into an automatic bet.
 
 ## Current implementation (zero-cost deterministic agents)
-The first agent layer is deliberately deterministic. It does not pretend to be a large language model and does not require a paid AI API.
+These are auditable software agents, not independent LLM instances. They need no paid AI API and do not simulate background work.
 
-1. **Data-integrity agent** — requires an event linked to an independent fixture, a usable historical sample and a recent enough season.
-2. **Statistical agent** — checks that at least 1,000 reproducible simulations ran and that all 1X2 probabilities exist.
-3. **Model-validation agent** — checks chronological backtest evidence and requires the model to beat a simple baseline before it can be considered validated.
-4. **Market agent** — checks active/recent prices and comparable market metadata; missing metadata cannot be promoted into a confirmed market error.
-5. **Risk/compliance agent** — prohibits automatic bet placement and keeps uncertainty and human oversight in the decision path.
-6. **Supervisor** — aggregates the reviewers and returns only WATCH, PASS or INSUFFICIENT_DATA.
+1. **Data integrity and provenance** — requires an exact normalized team-pair match against an independent fixture, at least 30 prior matches and a historical season no more than one season behind the event.
+2. **Statistical reviewer** — requires at least 1,000 reproducible scenarios, probabilities in [0,1] and a coherent 1X2 total.
+3. **Model validation and calibration** — requires at least 100 chronological backtest cases and improvement over a simple historical-frequency baseline on both Brier score and log-loss.
+4. **Adversarial red-team auditor** — tries to falsify the forecast by checking probability ranges, confidence intervals, expected-goal rates and backtest metric integrity.
+5. **Market integrity reviewer** — requires at least one group of three or more fresh, active prices mapped to the same market, period, line/handicap and selection. Without this, Atlas will not claim a price anomaly or a verified market edge.
+6. **Risk and compliance reviewer** — prohibits automated bet placement, guaranteed-return language and bypassing failed gates.
+7. **Supervisor** — aggregates the six reviewers and returns only WATCH, PASS or INSUFFICIENT_DATA.
 
-PASS means pass on the selection / do not pursue it; it does not mean a winning bet. WATCH means keep observing, not bet. There is intentionally no BET state.
+PASS means do not pursue the selection; it does not mean a winning bet. WATCH means continue observing, not bet. INSUFFICIENT_DATA means a required evidence gate failed. There is intentionally no BET state.
+
+## Model validation policy
+- The Monte Carlo run count measures simulation stability only; it does not establish predictive skill.
+- The model must beat the baseline on both Brier and log-loss over at least 100 time-ordered observations to pass the initial validation gate.
+- Even a passing initial gate is not production calibration. Rolling out-of-sample evaluation, reliability curves, league-specific evaluation, uncertainty analysis and settlement mapping remain required before any recommendation is considered.
+- An adversarial failure, stale or mismatched fixture, incomplete simulation, or non-comparable market data blocks the analysis.
+- Event matching deliberately avoids fuzzy substring matches. If normalized team identities do not match exactly as a pair, Atlas blocks the forecast rather than risk analysing the wrong fixture.
 
 ## Important limits
-- These are auditable specialist agents implemented as code, not independent LLM instances. This avoids inventing AI activity or creating API costs.
 - The current football forecast is an experimental Poisson model. Ten thousand Monte Carlo draws reduce simulation noise; they do not make weak data or a weak model accurate.
-- A single backtest is not enough for production calibration. Rolling, out-of-sample evaluation, league-by-league coverage, probability calibration and market settlement mapping remain release gates.
-- Provider forecasts are shown as external benchmarks, never as Atlas predictions.
-- No live data is implied by a session activity log. Refresh/streaming status must be explicit.
-- No automated wagering, credential collection in the browser, or guaranteed returns.
+- Provider forecasts are shown separately as external benchmarks, never as Atlas predictions.
+- A session activity log is not a live stream. The UI must report refresh/connection status accurately.
+- No automated wagering, no bookmaker credentials in the browser, and no guaranteed returns.
 
-## Next intelligence layer
-When a suitable no-cost model runtime and data permissions are available, specialist language-model agents may be added behind a provider-neutral interface:
+## Future language-model layer
+When a verified no-cost model runtime and data permissions are available, specialist language-model agents may be added behind a provider-neutral interface:
 - event researcher: source-backed context and missing-data report;
 - sport analyst: sport-specific tactical/statistical context;
 - market analyst: line/period/settlement matching and price movement explanation;
-- red-team auditor: attempts to falsify the forecast and identify leakage, stale data and overconfidence;
+- independent red-team: challenge every conclusion and seek counter-evidence;
 - calibration scientist: rolling Brier/log-loss/reliability analysis;
 - supervisor: evidence-only synthesis with veto authority.
 
-Any LLM output must be treated as untrusted commentary until verified by deterministic checks. LLMs must not invent facts, odds, injuries, lineups, referees or probabilities. If a model service needs a paid key or a subscription, it stays disabled until the user explicitly approves the cost.
+LLM output is untrusted commentary until verified by deterministic checks. LLMs must not invent facts, odds, injuries, lineups, referees or probabilities, and must never override a deterministic veto. If a model service needs a paid key or subscription, it stays disabled until the user explicitly approves the cost.
 
 ## Acceptance criteria
 - Every agent returns a machine-readable status, evidence and reason.
-- A failed data or simulation gate yields INSUFFICIENT_DATA.
-- A model that fails chronological validation yields PASS (do not pursue).
+- Failed data, simulation, red-team or market comparability gates yield INSUFFICIENT_DATA.
+- A model that fails the initial chronological Brier/log-loss gate yields PASS (do not pursue).
 - Missing market metadata never produces a confirmed misprice.
 - Supervisor cannot emit a bet instruction or trigger bookmaker actions.
 - All gate outcomes have automated tests.
