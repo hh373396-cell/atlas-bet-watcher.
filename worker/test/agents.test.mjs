@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import '../agents.js';
+import test from 'node:test';import assert from 'node:assert/strict';import '../../v2/agents.js';
 const review=globalThis.AtlasAgents.review;
 const good={eventLinked:true,historyMatches:180,seasonGap:1,forecast:{scenarios:10000,probabilities:{home:.4,draw:.3,away:.3},backtest:{status:'TIME_ORDERED_BACKTEST_100_PLUS',samples:120,brier:.5,baselineBrier:.6}},quotes:{active:8,mapped:6,anomalies:1}};
 test('supervisor only returns WATCH after every gate passes',()=>{const r=review(good);assert.equal(r.verdict,'WATCH');assert.equal(r.agents.length,5);assert.ok(r.agents.every(x=>x.status==='OK'))});
