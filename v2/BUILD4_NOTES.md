@@ -50,3 +50,7 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - The chronological backtest now accepts the target cutoff and excludes every completed fixture at or after that date, preventing post-cutoff leakage if a broader fixture dataset is supplied.
 - The supervisor's adversarial reviewer validates bootstrap intervals and minimum valid-resample count in addition to Monte Carlo intervals.
 - These bootstrap ranges quantify sampling variability under the current model/data assumptions; they do not capture model misspecification, source bias, or missing player/context factors. The Poisson model remains experimental and cannot recommend bets.
+
+- Frontend connection settings now reject arbitrary HTTPS hosts, URL credentials, custom paths, query strings and fragments; the Atlas token is sent only to a root `*.workers.dev` URL.
+- Worker CORS is restricted to `https://hh373396-cell.github.io` rather than `*`; the deployed PWA shares this origin. Regression tests cover the allowlist and CORS response.
+- Test runner uses sequential file execution to reduce resource contention from seeded bootstrap/backtest tests.
