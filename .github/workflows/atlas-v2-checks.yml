@@ -1,4 +1,7 @@
 name: Atlas v2 checks
+concurrency:
+  group: atlas-v2-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [v2-build]
