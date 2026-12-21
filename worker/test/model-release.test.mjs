@@ -5,3 +5,5 @@ test('1X2 sums to one',()=>{let f=fixtures(),x=f.at(-1),r=m.forecast(f,x.teams.h
 test('chronological backtest returned',()=>{let f=fixtures(),x=f.at(-1),r=m.forecast(f,x.teams.home.id,x.teams.away.id,'2026-01-01',9,1000);assert.ok(r.backtest.samples>=0);assert.ok(['TIME_ORDERED_BACKTEST_100_PLUS','INSUFFICIENT_BACKTEST_SAMPLE'].includes(r.backtest.status))});
 
 test('backtest reports probability reliability calibration',()=>{let f=fixtures(),x=f.at(-1),r=m.forecast(f,x.teams.home.id,x.teams.away.id,'2026-01-01',21,1000);if(r.backtest.samples>=100){assert.ok(Number.isFinite(r.backtest.ece));assert.ok(Number.isFinite(r.backtest.baselineEce));assert.ok(r.backtest.ece>=0&&r.backtest.ece<=1);assert.equal(r.backtest.calibrationBins.reduce((n,b)=>n+b.n,0),r.backtest.samples*3)}});
+
+test('Monte Carlo intervals are explicitly limited to simulation sampling error',()=>{let f=fixtures(),x=f.at(-1),r=m.forecast(f,x.teams.home.id,x.teams.away.id,'2026-01-01',31,1000);assert.match(r.limitations,/no incluyen la incertidumbre del modelo/)});
