@@ -33,6 +33,9 @@
 - [ ] Reproducible seed and deterministic test fixture.
 - [ ] Simulation draws from sport-specific model distribution.
 - [ ] Model/parameter uncertainty included where supported.
+- [ ] Wilson Monte Carlo sampling error is separated from seeded bootstrap parameter-variability intervals.
+- [ ] Bootstrap intervals require at least 80% valid resamples; missing/invalid intervals block WATCH.
+- [ ] Backtest and bootstrap exclude fixtures on or after the prediction cutoff.
 - [ ] Output includes scenario count, version and uncertainty.
 - [ ] Tests demonstrate that 1,000 simulations do not override poor data/model quality.
 
