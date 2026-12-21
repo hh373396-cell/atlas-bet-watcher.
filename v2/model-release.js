@@ -48,11 +48,11 @@
   else return{intervals:null,validSamples,requestedSamples:replicates};
   return{intervals,validSamples,requestedSamples:replicates};
  }
- function forecast(fixtures,homeId,awayId,before,seed,scenarios=10000){
+ function forecast(fixtures,homeId,awayId,before,seed,scenarios=10000,bootstrapReplicates=300){
   const r=rates(fixtures,homeId,awayId,before),n=Math.max(1000,Math.min(100000,Math.floor(scenarios))),random=rng(Number(seed)||20261222),c={home:0,draw:0,away:0,btts:0,over25:0};
   for(let i=0;i<n;i++){const h=poissonSample(r.lambdaHome,random),a=poissonSample(r.lambdaAway,random);if(h>a)c.home++;else if(h===a)c.draw++;else c.away++;if(h>0&&a>0)c.btts++;if(h+a>=3)c.over25++}
   const probabilities={},intervals={};for(const k in c){probabilities[k]=c[k]/n;intervals[k]=wilson(c[k],n)}
-  const bt=backtest(fixtures,before),parameterUncertainty=bootstrapIntervals(fixtures,homeId,awayId,before,seed,300);
+  const bt=backtest(fixtures,before),parameterUncertainty=bootstrapIntervals(fixtures,homeId,awayId,before,seed,bootstrapReplicates);
   return{...r,scenarios:n,seed:Number(seed)||20261222,probabilities,intervals,parameterUncertainty,backtest:bt,model:'ATLAS-FOOTBALL-POISSON-0.2',validation:validationStatus(bt),limitations:'Poisson experimental con ajuste de fuerza local/visitante y suavizado. Los intervalos Wilson del 95% reflejan únicamente el error de muestreo Monte Carlo. El intervalo bootstrap del 95% estima variabilidad de parámetros por remuestreo histórico; no cubre errores estructurales del modelo, sesgos de fuente ni factores ausentes. El backtest temporal es una comprobación inicial, no una calibración completa ni garantía. Sin lesiones, alineaciones, árbitros ni ajuste de jugadores. No usar para recomendar apuestas.'};
  }
  root.AtlasModel={forecast,validationStatus};
