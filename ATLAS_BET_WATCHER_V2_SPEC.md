@@ -80,7 +80,7 @@ No model is called "AI prediction" merely because it runs Monte Carlo. Forecasts
 
 - Minimum 1,000 scenarios per selection that is actually evaluated; normally 10,000+ for final candidate checks when computationally practical.
 - Simulate from the sport-specific predictive distribution, not from a user-entered arbitrary probability.
-- Include uncertainty in model parameters and relevant player/team availability where data supports it.
+- Include uncertainty in model parameters and relevant player/team availability where data supports it. For the experimental football Poisson model, show Wilson Monte Carlo sampling error separately from a seeded 300-resample bootstrap interval for parameter variability; never describe either as probability of a correct prediction or as covering model misspecification.
 - Reproducible seed, code/model version, scenario count and summary statistics must be stored.
 - Report estimated outcome probabilities and uncertainty intervals; do not imply simulation count guarantees accuracy.
 - Backtests must use time-ordered splits and avoid leakage from future information.
