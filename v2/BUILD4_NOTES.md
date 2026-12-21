@@ -20,3 +20,9 @@ Sources: https://www.api-football.com/pricing ; https://www.api-football.com/new
 ## Setup and production gate
 Cloudflare Worker secrets required: ATLAS_ACCESS_TOKEN, ODDSPAPI_KEY, APISPORTS_KEY. Deploy worker/index-v2-paged.js, then configure the preview's Worker URL and Atlas token. No key should be put in browser code or shared in chat.
 Do not merge to main or switch GitHub Pages until live end-to-end testing, real rolling backtests, calibration and independent security review pass.
+
+
+## Deployment automation
+- Added worker/wrangler.toml and a manual GitHub Actions deployment workflow restricted to branch v2-build.
+- Deployment requires five GitHub Actions secrets and explicit typed confirmation DEPLOY-V2; no secret values are committed to the repository.
+- iPhone setup instructions: v2/DEPLOY_FROM_IPHONE_ES.md.
