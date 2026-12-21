@@ -43,3 +43,10 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - Added rolling-style reliability diagnostics to the chronological backtest: 10-bin expected calibration error (ECE), observed-vs-predicted bin rates and baseline ECE. A dedicated calibration agent vetoes materially worse calibration; report now shows Brier, log-loss and ECE against baseline.
 
 - Radar date filters now convert the user's local calendar-day boundaries to UTC instants, while football fixture lookup derives the calendar date in Europe/Madrid. Worker validates ISO UTC instants and caps the search window at seven calendar days (with DST allowance).
+
+
+## Uncertainty and backtest hardening (22 Dec 2026)
+- The football forecast now reports Wilson intervals only as Monte Carlo sampling error, plus a separate seeded 300-resample bootstrap interval for parameter variability. Bootstrap resamples only completed fixtures strictly before the target kickoff and requires at least 240 valid resamples; otherwise the supervisor blocks WATCH.
+- The chronological backtest now accepts the target cutoff and excludes every completed fixture at or after that date, preventing post-cutoff leakage if a broader fixture dataset is supplied.
+- The supervisor's adversarial reviewer validates bootstrap intervals and minimum valid-resample count in addition to Monte Carlo intervals.
+- These bootstrap ranges quantify sampling variability under the current model/data assumptions; they do not capture model misspecification, source bias, or missing player/context factors. The Poisson model remains experimental and cannot recommend bets.
