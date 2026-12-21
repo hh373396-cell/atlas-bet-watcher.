@@ -17,13 +17,21 @@
   return{lambdaHome:lh,lambdaAway:la,historyMatches:hist.length,leagueAvgHome:avgH,leagueAvgAway:avgA,homeSample:H.hp,awaySample:A.ap};
  }
  function analytic(lh,la){const h=poissonPmf(lh),a=poissonPmf(la);let p={home:0,draw:0,away:0,btts:0,over25:0};for(let i=0;i<h.length;i++)for(let j=0;j<a.length;j++){let v=h[i]*a[j];if(i>j)p.home+=v;else if(i===j)p.draw+=v;else p.away+=v;if(i>0&&j>0)p.btts+=v;if(i+j>=3)p.over25+=v}return p}
+ function calibration(items){
+  if(!items.length)return{ece:null,bins:[]};
+  const bins=Array.from({length:10},(_,i)=>({bin:i,n:0,p:0,y:0}));
+  for(const item of items){const index=Math.min(9,Math.floor(Math.max(0,Math.min(.999999,item.p))*10)),b=bins[index];b.n++;b.p+=item.p;b.y+=item.y}
+  let ece=0;
+  for(const b of bins)if(b.n){b.meanProbability=b.p/b.n;b.observedRate=b.y/b.n;ece+=(b.n/items.length)*Math.abs(b.meanProbability-b.observedRate)}else{b.meanProbability=null;b.observedRate=null}
+  return{ece,bins:bins.filter(b=>b.n).map(({bin,n,meanProbability,observedRate})=>({bin,n,meanProbability,observedRate}))};
+ }
  function backtest(fixtures){
-  const fs=fixtures.filter(done).sort((a,b)=>String(a.fixture.date).localeCompare(String(b.fixture.date)));let scores=[],baseScores=[];
+  const fs=fixtures.filter(done).sort((a,b)=>String(a.fixture.date).localeCompare(String(b.fixture.date)));let scores=[],baseScores=[],calibrationItems=[],baselineItems=[];
   for(let i=30;i<fs.length;i++){const f=fs[i];let r;try{r=rates(fs.slice(0,i),f.teams.home.id,f.teams.away.id,String(f.fixture.date||''))}catch{continue}
-   const p=analytic(r.lambdaHome,r.lambdaAway),actual=Number(f.goals.home)>Number(f.goals.away)?'home':Number(f.goals.home)===Number(f.goals.away)?'draw':'away',prior=fs.slice(0,i).filter(x=>String(x.fixture.date)<String(f.fixture.date)),freq={home:1,draw:1,away:1};for(const x of prior){const h=Number(x.goals.home),a=Number(x.goals.away);freq[h>a?'home':h===a?'draw':'away']++}const total=freq.home+freq.draw+freq.away,b={home:freq.home/total,draw:freq.draw/total,away:freq.away/total};scores.push({brier:['home','draw','away'].reduce((s,k)=>s+(p[k]-(k===actual?1:0))**2,0),logloss:-Math.log(Math.max(1e-8,p[actual]))});baseScores.push({brier:['home','draw','away'].reduce((s,k)=>s+(b[k]-(k===actual?1:0))**2,0),logloss:-Math.log(Math.max(1e-8,b[actual]))});
+   const p=analytic(r.lambdaHome,r.lambdaAway),actual=Number(f.goals.home)>Number(f.goals.away)?'home':Number(f.goals.home)===Number(f.goals.away)?'draw':'away',prior=fs.slice(0,i).filter(x=>String(x.fixture.date)<String(f.fixture.date)),freq={home:1,draw:1,away:1};for(const x of prior){const h=Number(x.goals.home),a=Number(x.goals.away);freq[h>a?'home':h===a?'draw':'away']++}const total=freq.home+freq.draw+freq.away,base={home:freq.home/total,draw:freq.draw/total,away:freq.away/total};scores.push({brier:['home','draw','away'].reduce((s,k)=>s+(p[k]-(k===actual?1:0))**2,0),logloss:-Math.log(Math.max(1e-8,p[actual]))});baseScores.push({brier:['home','draw','away'].reduce((s,k)=>s+(base[k]-(k===actual?1:0))**2,0),logloss:-Math.log(Math.max(1e-8,base[actual]))});for(const k of ['home','draw','away']){const y=k===actual?1:0;calibrationItems.push({p:p[k],y});baselineItems.push({p:base[k],y})}
   }
-  const mean=(a,k)=>a.length?a.reduce((s,x)=>s+x[k],0)/a.length:null;
-  return{samples:scores.length,brier:mean(scores,'brier'),logLoss:mean(scores,'logloss'),baselineBrier:mean(baseScores,'brier'),baselineLogLoss:mean(baseScores,'logloss'),status:scores.length>=100?'TIME_ORDERED_BACKTEST_100_PLUS':'INSUFFICIENT_BACKTEST_SAMPLE'};
+  const mean=(a,k)=>a.length?a.reduce((s,x)=>s+x[k],0)/a.length:null,cal=calibration(calibrationItems),baseCal=calibration(baselineItems);
+  return{samples:scores.length,brier:mean(scores,'brier'),logLoss:mean(scores,'logloss'),baselineBrier:mean(baseScores,'brier'),baselineLogLoss:mean(baseScores,'logloss'),ece:cal.ece,baselineEce:baseCal.ece,calibrationBins:cal.bins,baselineCalibrationBins:baseCal.bins,status:scores.length>=100?'TIME_ORDERED_BACKTEST_100_PLUS':'INSUFFICIENT_BACKTEST_SAMPLE'};
  }
  function forecast(fixtures,homeId,awayId,before,seed,scenarios=10000){
   const r=rates(fixtures,homeId,awayId,before),n=Math.max(1000,Math.min(100000,Math.floor(scenarios))),random=rng(Number(seed)||20261222),c={home:0,draw:0,away:0,btts:0,over25:0};
