@@ -73,3 +73,16 @@
 - [ ] Disconnection/paused state is explicit; no fake "live" animation.
 - [ ] User can expand to detailed report and inspect audit trail.
 - [ ] No secrets or unnecessary personal data exposed.
+
+
+## Multi-agent review and red-team controls
+- [ ] Data agent requires exact independent fixture identity, sufficient prior matches and current-enough history.
+- [ ] Statistical agent verifies at least 1,000 scenarios, bounded probabilities and 1X2 normalization.
+- [ ] Model-validation agent requires at least 100 chronological cases and improvement on both Brier score and log-loss.
+- [ ] Red-team agent rejects invalid confidence intervals, probability ranges, expected-goal rates and inconsistent metrics.
+- [ ] Market agent requires at least three fresh, active and metadata-matched prices within a comparable group.
+- [ ] Missing market coverage cannot be described as a confirmed price error or betting edge.
+- [ ] Supervisor returns only WATCH, PASS or INSUFFICIENT_DATA; there is no BET state.
+- [ ] Any failed evidence gate is visible with its reason and cannot be bypassed by an LLM.
+- [ ] Agent activity reflects executed checks only; no fabricated autonomous/background activity.
+- [ ] Agent unit tests and the complete CI suite pass before release.
