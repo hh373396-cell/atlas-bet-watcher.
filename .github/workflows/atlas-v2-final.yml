@@ -1,12 +1,11 @@
 name: Atlas v2 final checks
 concurrency:
-  group: atlas-v2-${{ github.workflow }}-${{ github.ref }}
+  group: atlas-v2-pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 on:
-  push:
-    branches: [v2-build]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 jobs:
   checks:
     runs-on: ubuntu-latest
