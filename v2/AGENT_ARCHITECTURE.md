@@ -6,7 +6,7 @@ Atlas runs specialist reviewers for each event analysis. Every reviewer has expl
 ## Current implementation (zero-cost deterministic agents)
 These are auditable software agents, not independent LLM instances. They need no paid AI API and do not simulate background work.
 
-1. **Data integrity and provenance** — requires an exact normalized team-pair match against an independent fixture, at least 30 prior matches and a historical season no more than one season behind the event.
+1. **Data integrity and provenance** — requires an exact normalized team-pair match plus kickoff within six hours against an independent fixture, at least 30 prior matches and a historical season no more than one season behind the event.
 2. **Statistical reviewer** — requires at least 1,000 reproducible scenarios, probabilities in [0,1] and a coherent 1X2 total.
 3. **Model validation and calibration** — requires at least 100 chronological backtest cases and improvement over a simple historical-frequency baseline on both Brier score and log-loss.
 4. **Adversarial red-team auditor** — tries to falsify the forecast by checking probability ranges, confidence intervals, expected-goal rates and backtest metric integrity.
