@@ -25,8 +25,8 @@
   for(const b of bins)if(b.n){b.meanProbability=b.p/b.n;b.observedRate=b.y/b.n;ece+=(b.n/items.length)*Math.abs(b.meanProbability-b.observedRate)}else{b.meanProbability=null;b.observedRate=null}
   return{ece,bins:bins.filter(b=>b.n).map(({bin,n,meanProbability,observedRate})=>({bin,n,meanProbability,observedRate}))};
  }
- function backtest(fixtures){
-  const fs=fixtures.filter(done).sort((a,b)=>String(a.fixture.date).localeCompare(String(b.fixture.date)));let scores=[],baseScores=[],calibrationItems=[],baselineItems=[];
+ function backtest(fixtures,before){
+  const fs=fixtures.filter(f=>done(f)&&(!before||String(f.fixture.date||'')<before)).sort((a,b)=>String(a.fixture.date).localeCompare(String(b.fixture.date)));let scores=[],baseScores=[],calibrationItems=[],baselineItems=[];
   for(let i=30;i<fs.length;i++){const f=fs[i];let r;try{r=rates(fs.slice(0,i),f.teams.home.id,f.teams.away.id,String(f.fixture.date||''))}catch{continue}
    const p=analytic(r.lambdaHome,r.lambdaAway),actual=Number(f.goals.home)>Number(f.goals.away)?'home':Number(f.goals.home)===Number(f.goals.away)?'draw':'away',prior=fs.slice(0,i).filter(x=>String(x.fixture.date)<String(f.fixture.date)),freq={home:1,draw:1,away:1};for(const x of prior){const h=Number(x.goals.home),a=Number(x.goals.away);freq[h>a?'home':h===a?'draw':'away']++}const total=freq.home+freq.draw+freq.away,base={home:freq.home/total,draw:freq.draw/total,away:freq.away/total};scores.push({brier:['home','draw','away'].reduce((s,k)=>s+(p[k]-(k===actual?1:0))**2,0),logloss:-Math.log(Math.max(1e-8,p[actual]))});baseScores.push({brier:['home','draw','away'].reduce((s,k)=>s+(base[k]-(k===actual?1:0))**2,0),logloss:-Math.log(Math.max(1e-8,base[actual]))});for(const k of ['home','draw','away']){const y=k===actual?1:0;calibrationItems.push({p:p[k],y});baselineItems.push({p:base[k],y})}
   }
@@ -52,7 +52,7 @@
   const r=rates(fixtures,homeId,awayId,before),n=Math.max(1000,Math.min(100000,Math.floor(scenarios))),random=rng(Number(seed)||20261222),c={home:0,draw:0,away:0,btts:0,over25:0};
   for(let i=0;i<n;i++){const h=poissonSample(r.lambdaHome,random),a=poissonSample(r.lambdaAway,random);if(h>a)c.home++;else if(h===a)c.draw++;else c.away++;if(h>0&&a>0)c.btts++;if(h+a>=3)c.over25++}
   const probabilities={},intervals={};for(const k in c){probabilities[k]=c[k]/n;intervals[k]=wilson(c[k],n)}
-  const bt=backtest(fixtures),parameterUncertainty=bootstrapIntervals(fixtures,homeId,awayId,before,seed,300);
+  const bt=backtest(fixtures,before),parameterUncertainty=bootstrapIntervals(fixtures,homeId,awayId,before,seed,300);
   return{...r,scenarios:n,seed:Number(seed)||20261222,probabilities,intervals,parameterUncertainty,backtest:bt,model:'ATLAS-FOOTBALL-POISSON-0.2',validation:validationStatus(bt),limitations:'Poisson experimental con ajuste de fuerza local/visitante y suavizado. Los intervalos Wilson del 95% reflejan únicamente el error de muestreo Monte Carlo. El intervalo bootstrap del 95% estima variabilidad de parámetros por remuestreo histórico; no cubre errores estructurales del modelo, sesgos de fuente ni factores ausentes. El backtest temporal es una comprobación inicial, no una calibración completa ni garantía. Sin lesiones, alineaciones, árbitros ni ajuste de jugadores. No usar para recomendar apuestas.'};
  }
  root.AtlasModel={forecast,validationStatus};
