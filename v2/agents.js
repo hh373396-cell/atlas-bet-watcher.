@@ -1,25 +1,33 @@
 (function(root){
  'use strict';
- const status=(name,ok,detail,blocker=false)=>({name,status:ok?'OK':'BLOCKED',detail,blocker});
+ const mk=(name,ok,detail,blocker=false)=>({name,status:ok?'OK':'BLOCKED',detail,blocker});
+ const finite=(v)=>typeof v==='number'&&Number.isFinite(v);
  function review(input={}){
-  const f=input.forecast||{},b=f.backtest||{},q=input.quotes||{};
+  const f=input.forecast||{},b=f.backtest||{},q=input.quotes||{},p=f.probabilities||{},iv=f.intervals||{};
   const agents=[];
-  agents.push(status('Agente de integridad de datos',!!input.eventLinked&&Number(input.historyMatches)>=30&&Number(input.seasonGap)<=1,
-   input.eventLinked?'Evento vinculado; historial '+(input.historyMatches||0)+' partidos; antigüedad '+(input.seasonGap??'—')+' temporada(s).':'No existe una vinculación de evento verificada o falta historial.'));
-  agents.push(status('Agente estadístico',Number(f.scenarios)>=1000&&Number.isFinite(f.probabilities?.home)&&Number.isFinite(f.probabilities?.draw)&&Number.isFinite(f.probabilities?.away),
-   Number(f.scenarios)>=1000?'Simulación reproducible de '+f.scenarios+' escenarios y probabilidades completas.':'Simulación insuficiente o probabilidades incompletas.'));
-  const calibrated=b.status==='TIME_ORDERED_BACKTEST_100_PLUS'&&Number.isFinite(b.brier)&&Number.isFinite(b.baselineBrier)&&b.brier<b.baselineBrier;
-  agents.push(status('Agente de validación del modelo',calibrated,
-   calibrated?'Backtest temporal supera la referencia simple ('+b.samples+' casos).':'El modelo no ha demostrado superar la referencia en un backtest suficiente; no se considera validado.',true));
-  const marketOk=Number(q.active)>=1&&Number(q.mapped)>=1;
-  agents.push(status('Agente de mercado y cuotas',marketOk,
-   marketOk?(q.active+' cuotas activas/recientes; '+q.mapped+' con metadatos comparables; anomalías observadas: '+(q.anomalies||0)+'.'):'Cobertura de cuotas/metadatos insuficiente; no se confirma ninguna anomalía.'));
-  agents.push(status('Agente de riesgo y cumplimiento',true,
-   'No coloca apuestas. Bloquea recomendaciones automáticas; exige datos trazables, límites prudentes y revisión humana.'));
-  const blockers=agents.filter(x=>x.blocker&&x.status==='BLOCKED');
-  const dataBlocked=agents.some(x=>x.name==='Agente de integridad de datos'&&x.status==='BLOCKED')||agents.some(x=>x.name==='Agente estadístico'&&x.status==='BLOCKED');
-  const verdict=dataBlocked?'INSUFFICIENT_DATA':blockers.length?'PASS':'WATCH';
-  return{verdict,agents,summary:verdict==='WATCH'?'Datos suficientes para mantener vigilancia; esto no es una recomendación de apuesta.':verdict==='PASS'?'Descartar: el modelo no ha superado los controles de validación.':'Análisis incompleto: faltan datos o simulaciones verificables.',generatedAt:new Date().toISOString()};
+  const dataOk=input.eventLinked===true&&Number(input.historyMatches)>=30&&Number(input.seasonGap)>=0&&Number(input.seasonGap)<=1;
+  agents.push(mk('Agente de integridad y procedencia',dataOk,
+   dataOk?'Evento vinculado de forma inequívoca; '+input.historyMatches+' partidos previos; antigüedad '+input.seasonGap+' temporada(s).':'Vínculo del evento, historial mínimo o vigencia de temporada no superados.',true));
+  const keys=['home','draw','away'],sum=keys.reduce((s,k)=>s+Number(p[k]||0),0);
+  const simOk=Number(f.scenarios)>=1000&&keys.every(k=>finite(p[k])&&p[k]>=0&&p[k]<=1)&&Math.abs(sum-1)<=0.005;
+  agents.push(mk('Agente estadístico',simOk,
+   simOk?'Simulación reproducible de '+f.scenarios+' escenarios; probabilidades 1X2 válidas y suma '+sum.toFixed(4)+'.':'Simulación inferior a 1.000, probabilidades fuera de rango o suma 1X2 inconsistente.',true));
+  const calibrationOk=b.status==='TIME_ORDERED_BACKTEST_100_PLUS'&&Number(b.samples)>=100&&finite(b.brier)&&finite(b.baselineBrier)&&finite(b.logLoss)&&finite(b.baselineLogLoss)&&b.brier<b.baselineBrier&&b.logLoss<b.baselineLogLoss;
+  agents.push(mk('Agente de validación y calibración',calibrationOk,
+   calibrationOk?'Backtest cronológico de '+b.samples+' casos: Brier y log-loss mejoran la referencia.':'El modelo no demuestra mejora simultánea en Brier y log-loss con al menos 100 casos cronológicos.',true));
+  const intervalsOk=keys.every(k=>Array.isArray(iv[k])&&iv[k].length===2&&finite(iv[k][0])&&finite(iv[k][1])&&iv[k][0]>=0&&iv[k][1]<=1&&iv[k][0]<=iv[k][1]);
+  const redOk=simOk&&intervalsOk&&finite(f.lambdaHome)&&finite(f.lambdaAway)&&f.lambdaHome>0&&f.lambdaAway>0&&f.lambdaHome<=8&&f.lambdaAway<=8&&finite(b.brier)&&finite(b.logLoss);
+  agents.push(mk('Agente auditor adversarial',redOk,
+   redOk?'Intento de refutación superado: rangos, intervalos, tasas y métricas tienen consistencia básica.':'El auditor ha encontrado probabilidades, intervalos, tasas o métricas incoherentes; exige revisar el pronóstico.',true));
+  const marketOk=Number(q.active)>=3&&Number(q.mapped)>=3&&Number(q.comparableGroups)>=1;
+  agents.push(mk('Agente de integridad del mercado',marketOk,
+   marketOk?q.active+' cuotas activas; '+q.mapped+' con metadatos; '+q.comparableGroups+' grupos comparables con al menos tres precios.':'No hay al menos un grupo de mercado comparable con tres precios activos, recientes y correctamente mapeados. No se confirma ninguna falla.',true));
+  agents.push(mk('Agente de riesgo y cumplimiento',true,
+   'Sin colocación automática de apuestas; sin garantías; los bloqueos y la revisión humana prevalecen.'));
+  const dataBlocked=agents.some(x=>x.blocker&&x.status==='BLOCKED'&&['Agente de integridad y procedencia','Agente estadístico','Agente auditor adversarial','Agente de integridad del mercado'].includes(x.name));
+  const modelBlocked=agents.some(x=>x.blocker&&x.status==='BLOCKED'&&x.name==='Agente de validación y calibración');
+  const verdict=dataBlocked?'INSUFFICIENT_DATA':modelBlocked?'PASS':'WATCH';
+  return{verdict,agents,summary:verdict==='WATCH'?'Todos los controles han pasado. Mantener en vigilancia; no es una recomendación de apuesta.':verdict==='PASS'?'Descartar: el modelo no ha demostrado suficiente rendimiento predictivo.':'Análisis bloqueado: falta evidencia verificable o un control de integridad ha fallado.',generatedAt:new Date().toISOString()};
  }
  root.AtlasAgents={review};
 })(globalThis);
