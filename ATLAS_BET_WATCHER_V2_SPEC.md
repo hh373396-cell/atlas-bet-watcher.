@@ -170,3 +170,49 @@ Avoid green "sure bet" styling, certainty language, guaranteed returns, and pres
 - The app explains WATCH/PASS/INSUFFICIENT DATA in plain Spanish.
 - No bet is placed automatically.
 - The app is usable on iPhone and the v1.3.3 release can be restored.
+
+
+## Additional owner requirements — 2026-12-22
+
+### Fault / anomaly / market-discrepancy discovery
+
+Atlas must include a dedicated "Detector de fallas" capability. It should continuously or periodically examine only the markets and events actually available from connected, permitted data sources and flag:
+
+- Cross-bookmaker price discrepancies for exactly matching event, market, period, line, selection and settlement rules.
+- Potential arbitrage only when every outcome is covered by valid, fresh, simultaneously available prices and the calculated return remains positive after stake rounding, limits/fees where known, and settlement compatibility checks.
+- Sudden price movements, stale or frozen prices, inconsistent timestamps, suspended markets, abnormal overround/underround, missing outcomes, malformed prices, and source disagreement.
+- Possible feed errors or outlier prices compared with a robust consensus of independent sources, while explicitly distinguishing a genuine market misprice from a bad feed or mapping error.
+- Changes in available liquidity/limits only where a provider actually supplies verifiable information; never infer liquidity from odds alone.
+- Event/context anomalies such as lineup changes or late injury reports only when sourced and timestamped.
+
+Every finding must include: event ID, source/operator, market and selection, observed prices, timestamp/retrieval time, comparison baseline, calculation, data-quality checks, severity, confidence/uncertainty, and a reasoned status: WATCH, PASS, or INSUFFICIENT DATA.
+
+Do not label an isolated price outlier as a bookmaker mistake or guaranteed edge. Require independent confirmation where possible. Suppress duplicate alerts, expire findings when prices become stale, and keep an audit trail. No automatic betting or bookmaker-account interaction.
+
+### Atlas Live — compact live analysis window
+
+Add an optional compact panel / mini-screen that can remain visible within the app while the user views an event analysis. On mobile, implement it as a collapsible bottom sheet or compact overlay that does not obstruct key controls; do not claim true operating-system picture-in-picture unless supported by the platform and explicitly implemented.
+
+The panel should show a real event stream of agent activity:
+- Current stage: resolving event, retrieving source data, validating data, building forecast, running simulations, comparing prices, applying rejection gates, completed.
+- Most recent timestamped actions and their source or subsystem.
+- Forecast revisions with model version and the reason for change.
+- Simulation progress only when actual jobs are running; display completed/total scenarios and seed/job ID where appropriate.
+- Newly found price discrepancies/anomalies and whether they are confirmed, pending confirmation, expired or rejected.
+- Data freshness, provider quota/connection state and partial coverage.
+- Clear final result and reason: WATCH, PASS, or INSUFFICIENT DATA.
+
+Live panel requirements:
+- Every event is generated from a real backend job/event; never animate fabricated progress or invent agent thoughts.
+- Distinguish facts from model inferences and system diagnostics.
+- Persist a compact event log for audit and allow the customer to expand the detailed report.
+- Use push/server-sent updates or polling only within provider and hosting limits; state when the stream is paused/disconnected and show last update.
+- Minimize personal data, secure event-stream access, rate-limit, and never expose provider keys.
+- The panel is informational; it does not place bets.
+
+### UX acceptance criteria for these features
+- Customer can open/close Atlas Live without losing the selected event.
+- Live feed updates only on real backend state changes or verified polling results.
+- Every anomaly card exposes the underlying evidence and why it may be a feed error rather than a real edge.
+- Expired/stale findings disappear from active opportunities but remain in audit history.
+- If live streaming is unavailable, the UI clearly says "actualización periódica" or "conexión interrumpida"; never says "en directo" falsely.
