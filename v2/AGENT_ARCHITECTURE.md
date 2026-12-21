@@ -8,11 +8,11 @@ These are auditable software agents, not independent LLM instances. They need no
 
 1. **Data integrity and provenance** — requires an exact normalized team-pair match plus kickoff within six hours against an independent fixture, at least 30 prior matches and a historical season no more than one season behind the event.
 2. **Statistical reviewer** — requires at least 1,000 reproducible scenarios, probabilities in [0,1] and a coherent 1X2 total.
-3. **Model validation and calibration** — requires at least 100 chronological backtest cases and improvement over a simple historical-frequency baseline on both Brier score and log-loss.
-4. **Adversarial red-team auditor** — tries to falsify the forecast by checking probability ranges, confidence intervals, expected-goal rates and backtest metric integrity.
-5. **Market integrity reviewer** — requires at least one group of three or more fresh, active prices mapped to the same market, period, line/handicap and selection. Without this, Atlas will not claim a price anomaly or a verified market edge.
-6. **Risk and compliance reviewer** — prohibits automated bet placement, guaranteed-return language and bypassing failed gates.
-7. **Supervisor** — aggregates the six reviewers and returns only WATCH, PASS or INSUFFICIENT_DATA.
+3. **Model validation and calibration** — requires at least 100 chronological backtest cases and improvement over a simple historical-frequency baseline on both Brier score, log-loss and probability reliability (ECE).
+4. **Probability calibration reviewer** — reports expected calibration error (ECE) against the historical-frequency baseline and blocks a materially worse calibration profile.\n5. **Adversarial red-team auditor** — tries to falsify the forecast by checking probability ranges, confidence intervals, expected-goal rates and backtest metric integrity.
+6. **Market integrity reviewer** — requires at least one group of three or more fresh, active prices mapped to the same market, period, line/handicap and selection. Without this, Atlas will not claim a price anomaly or a verified market edge.
+7. **Risk and compliance reviewer** — prohibits automated bet placement, guaranteed-return language and bypassing failed gates.
+7. **Supervisor** — aggregates the seven reviewers and returns only WATCH, PASS or INSUFFICIENT_DATA.
 
 PASS means do not pursue the selection; it does not mean a winning bet. WATCH means continue observing, not bet. INSUFFICIENT_DATA means a required evidence gate failed. There is intentionally no BET state.
 
