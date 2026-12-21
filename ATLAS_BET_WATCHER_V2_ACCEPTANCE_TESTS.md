@@ -86,3 +86,5 @@
 - [ ] Any failed evidence gate is visible with its reason and cannot be bypassed by an LLM.
 - [ ] Agent activity reflects executed checks only; no fabricated autonomous/background activity.
 - [ ] Agent unit tests and the complete CI suite pass before release.
+
+- [ ] Event identity requires exact normalized participant pair and kickoff time within six hours; fuzzy matches are rejected.
