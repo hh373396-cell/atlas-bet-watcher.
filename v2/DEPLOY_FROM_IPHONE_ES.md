@@ -8,7 +8,7 @@ No publiques todavía la aplicación v2 en GitHub Pages. Este procedimiento desp
 - OddsPapi: usa tu clave privada si ya tienes acceso. Si no tienes una clave válida, Radar y cuotas no se conectarán.
 
 ## 2. Crear el token de Cloudflare
-En Cloudflare abre My Profile → API Tokens → Create Token. Usa una plantilla de edición de Workers con permisos de despliegue de Workers para tu cuenta. Copia el token y guárdalo en el gestor de contraseñas del iPhone. No lo compartas por el chat.
+En Cloudflare abre Manage account → Settings → Account API tokens → Create Token y elige la plantilla **Edit Cloudflare Workers**. Limita el recurso a tu cuenta cuando el panel lo permita. Esta plantilla concede permisos de Workers y algunos permisos auxiliares; no elijas permisos de DNS ni de facturación. Copia el token y guárdalo en el gestor de contraseñas del iPhone. No lo compartas por el chat. La primera creación del Worker puede exigir rol Admin de Workers; si Cloudflare rechaza la creación, ajusta el token a Workers Admin para esa cuenta y vuelve a intentarlo.
 
 Copia también el Account ID desde el panel de Workers & Pages de tu cuenta.
 
