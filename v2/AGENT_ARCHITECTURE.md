@@ -8,20 +8,22 @@ These are auditable software agents, not independent LLM instances. They need no
 
 1. **Data integrity and provenance** — requires an exact normalized team-pair match plus kickoff within six hours against an independent fixture, at least 30 prior matches and a historical season no more than one season behind the event.
 2. **Statistical reviewer** — requires at least 1,000 reproducible scenarios, probabilities in [0,1] and a coherent 1X2 total.
-3. **Model validation and calibration** — requires at least 100 chronological backtest cases and improvement over a simple historical-frequency baseline on both Brier score, log-loss and probability reliability (ECE).
-4. **Probability calibration reviewer** — reports expected calibration error (ECE) against the historical-frequency baseline and blocks a materially worse calibration profile.\n5. **Adversarial red-team auditor** — tries to falsify the forecast by checking probability ranges, confidence intervals, expected-goal rates and backtest metric integrity.
-6. **Market integrity reviewer** — requires at least one group of three or more fresh, active prices mapped to the same market, period, line/handicap and selection. Without this, Atlas will not claim a price anomaly or a verified market edge.
+3. **Model validation reviewer** — requires at least 100 chronological backtest cases and improvement over a simple historical-frequency baseline on both Brier score and log-loss.
+4. **Probability calibration reviewer** — reports expected calibration error (ECE) against the historical-frequency baseline and blocks a materially worse calibration profile.
+5. **Adversarial red-team auditor** — tries to falsify the forecast by checking probability ranges, confidence intervals, expected-goal rates and backtest metric integrity.
+6. **Market integrity reviewer** — requires at least one group of three or more fresh, active prices mapped to the same market, period, line/handicap and selection, with no more than 30 seconds between quote timestamps.
 7. **Risk and compliance reviewer** — prohibits automated bet placement, guaranteed-return language and bypassing failed gates.
-7. **Supervisor** — aggregates the seven reviewers and returns only WATCH, PASS or INSUFFICIENT_DATA.
+8. **Supervisor** — aggregates the seven specialist reviewers and returns only WATCH, PASS or INSUFFICIENT_DATA.
 
 PASS means do not pursue the selection; it does not mean a winning bet. WATCH means continue observing, not bet. INSUFFICIENT_DATA means a required evidence gate failed. There is intentionally no BET state.
 
 ## Model validation policy
 - The Monte Carlo run count measures simulation stability only; it does not establish predictive skill.
-- The model must beat the baseline on both Brier and log-loss over at least 100 time-ordered observations to pass the initial validation gate.
+- The model must beat the baseline on both Brier and log-loss over at least 100 time-ordered observations to pass the initial skill gate.
+- The calibration reviewer additionally checks 10-bin expected calibration error (ECE) and compares it with the baseline.
 - Even a passing initial gate is not production calibration. Rolling out-of-sample evaluation, reliability curves, league-specific evaluation, uncertainty analysis and settlement mapping remain required before any recommendation is considered.
 - An adversarial failure, stale or mismatched fixture, incomplete simulation, or non-comparable market data blocks the analysis.
-- Event matching deliberately avoids fuzzy substring matches. If normalized team identities do not match exactly as a pair, Atlas blocks the forecast rather than risk analysing the wrong fixture.
+- Event matching deliberately avoids fuzzy substring matches. If normalized team identities or kickoff proximity do not match, Atlas blocks the forecast rather than risk analysing the wrong fixture.
 
 ## Important limits
 - The current football forecast is an experimental Poisson model. Ten thousand Monte Carlo draws reduce simulation noise; they do not make weak data or a weak model accurate.
