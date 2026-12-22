@@ -80,7 +80,7 @@ No model is called "AI prediction" merely because it runs Monte Carlo. Forecasts
 
 - Minimum 1,000 scenarios per selection that is actually evaluated; normally 10,000+ for final candidate checks when computationally practical.
 - Simulate from the sport-specific predictive distribution, not from a user-entered arbitrary probability.
-- Include uncertainty in model parameters and relevant player/team availability where data supports it.
+- Include uncertainty in model parameters and relevant player/team availability where data supports it. For the experimental football Poisson model, show Wilson Monte Carlo sampling error separately from a seeded 1,000-resample bootstrap interval for parameter variability; never describe either as probability of a correct prediction or as covering model misspecification.
 - Reproducible seed, code/model version, scenario count and summary statistics must be stored.
 - Report estimated outcome probabilities and uncertainty intervals; do not imply simulation count guarantees accuracy.
 - Backtests must use time-ordered splits and avoid leakage from future information.
@@ -117,6 +117,7 @@ Avoid green "sure bet" styling, certainty language, guaranteed returns, and pres
 - The existing OddsPapi connector supplies pre-match fixtures/odds/markets only within the configured account's actual coverage. It is not evidence of injuries, lineups, referees, player form, or historical performance.
 - Keep provider API keys server-side as secrets. Never place secrets in frontend code, Git history, screenshots, or chat.
 - The current Worker routes (/api/account, /api/sports, /api/markets, /api/fixtures, /api/odds) are a starting point for event discovery and prices, not a complete prediction data layer.
+- A pinned OpenFootball CC0 2025/26 historical adapter is available for five supported first divisions as a zero-key fallback. It must match an explicit competition and both teams; it is not a live fixture/odds feed and does not provide injuries, lineups or player data. API-Football remains optional for additional data/benchmark.
 - Add a separate sports-data adapter per provider, with source attribution, quotas, caching, schema validation and graceful degradation.
 - Free tiers may be limited, require registration/API keys, have delayed coverage, or prohibit some uses. Do not promise zero-cost full coverage until verified.
 - No paid service, subscription, API plan, domain, or hosting upgrade without explicit owner approval.
@@ -216,3 +217,10 @@ Live panel requirements:
 - Every anomaly card exposes the underlying evidence and why it may be a feed error rather than a real edge.
 - Expired/stale findings disappear from active opportunities but remain in audit history.
 - If live streaming is unavailable, the UI clearly says "actualización periódica" or "conexión interrumpida"; never says "en directo" falsely.
+
+
+### Model-to-market value comparison (football 1X2 only, initial release)
+
+When the supervisor returns WATCH, Atlas may calculate an informational model-to-price comparison for regulation-time football 1X2 only. It must use the exact OddsPapi market metadata (`marketType=1x2`, `period=fulltime`, handicap 0, `playerProp=false`) and all three outcomes from the same bookmaker and market ID. Every quote must be mapped, active, fresh, and timestamped within 30 seconds of the other two. Never synthesize a complete market by combining different bookmakers.
+
+For each outcome, display the Atlas model probability, model fair odds (`1 / p`), decimal price, and gross theoretical expected value (`p × price − 1`), alongside the bookmaker's implied overround. Reject incomplete or conflicting quote sets and invalid model probability vectors. This is an experimental comparison, not a BET state or recommendation; it excludes costs, taxes, stake limits, settlement differences and future price movement, and is only as reliable as the model's out-of-sample calibration.

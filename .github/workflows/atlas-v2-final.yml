@@ -1,0 +1,26 @@
+name: Atlas v2 final checks
+concurrency:
+  group: atlas-v2-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check v2/app-release4.js
+      - run: node --check v2/model-release.js
+      - run: node --check v2/agents.js
+      - run: node --check v2/market-audit.js
+      - run: node --check v2/event-match.js
+      - run: node --check v2/connection-security.js
+      - run: node --check v2/openfootball-adapter.js
+      - run: node --check worker/index-v2-paged.js
+      - run: npm test
+        working-directory: worker

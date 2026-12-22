@@ -33,6 +33,9 @@
 - [ ] Reproducible seed and deterministic test fixture.
 - [ ] Simulation draws from sport-specific model distribution.
 - [ ] Model/parameter uncertainty included where supported.
+- [ ] Wilson Monte Carlo sampling error is separated from seeded bootstrap parameter-variability intervals.
+- [ ] Bootstrap intervals use 1,000 seeded resamples and require at least 800 valid samples; missing/invalid intervals block WATCH.
+- [ ] Backtest and bootstrap exclude fixtures on or after the prediction cutoff.
 - [ ] Output includes scenario count, version and uncertainty.
 - [ ] Tests demonstrate that 1,000 simulations do not override poor data/model quality.
 
@@ -73,3 +76,36 @@
 - [ ] Disconnection/paused state is explicit; no fake "live" animation.
 - [ ] User can expand to detailed report and inspect audit trail.
 - [ ] No secrets or unnecessary personal data exposed.
+
+
+## Multi-agent review and red-team controls
+- [ ] Data agent requires exact independent fixture identity, sufficient prior matches and current-enough history.
+- [ ] Statistical agent verifies at least 1,000 scenarios, bounded probabilities and 1X2 normalization.
+- [ ] Model-validation agent requires at least 100 chronological cases and improvement on both Brier score and log-loss.
+- [ ] Red-team agent rejects invalid confidence intervals, probability ranges, expected-goal rates and inconsistent metrics.
+- [ ] Market agent requires at least three fresh, active and metadata-matched prices within a comparable group.
+- [ ] Missing market coverage cannot be described as a confirmed price error or betting edge.
+- [ ] Supervisor returns only WATCH, PASS or INSUFFICIENT_DATA; there is no BET state.
+- [ ] Any failed evidence gate is visible with its reason and cannot be bypassed by an LLM.
+- [ ] Agent activity reflects executed checks only; no fabricated autonomous/background activity.
+- [ ] Agent unit tests and the complete CI suite pass before release.
+
+- [ ] Event identity requires exact normalized participant pair and kickoff time within six hours; fuzzy matches are rejected.
+
+- [ ] Backtest reports probability calibration (ECE) and reliability bins alongside Brier/log-loss.
+- [ ] Calibration agent rejects missing ECE or materially worse calibration than baseline.
+
+- [ ] Radar date range respects local calendar days and converts boundaries to UTC; fixture lookup uses Europe/Madrid date and kickoff identity.
+
+- [ ] Market audit rejects blank bookmaker/market/period/outcome identifiers, case/whitespace duplicate bookmaker labels and same-timestamp conflicting prices; only the newest unambiguous quote per bookmaker counts.
+
+
+## Comparación Atlas vs mercado (valor teórico 1X2)
+- [ ] Solo compara el mercado de fútbol 1X2 a tiempo reglamentario (`marketType=1x2`, `period=fulltime`, línea 0, sin prop de jugador).
+- [ ] Las tres selecciones local/empate/visitante deben proceder del mismo operador y del mismo ID de mercado.
+- [ ] Las tres cuotas deben estar activas, recientes, mapeadas y con marcas temporales dentro de 30 segundos.
+- [ ] Rechaza resultados desconocidos, incompletos, duplicados conflictivos o probabilidades Atlas inválidas.
+- [ ] Calcula cuota justa como `1 / probabilidad Atlas` y EV bruto como `(probabilidad Atlas × cuota decimal − 1) × 100`.
+- [ ] Expone margen implícito y hora de cada selección; no mezcla operadores para construir una terna artificial.
+- [ ] Solo muestra la comparación cuando el supervisor devuelve WATCH; cualquier otro veredicto bloquea el cálculo.
+- [ ] La salida es un indicador experimental, no una recomendación ni garantía; muestra limitaciones de calibración, liquidación, costes y límites.
