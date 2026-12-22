@@ -217,3 +217,10 @@ Live panel requirements:
 - Every anomaly card exposes the underlying evidence and why it may be a feed error rather than a real edge.
 - Expired/stale findings disappear from active opportunities but remain in audit history.
 - If live streaming is unavailable, the UI clearly says "actualización periódica" or "conexión interrumpida"; never says "en directo" falsely.
+
+
+### Model-to-market value comparison (football 1X2 only, initial release)
+
+When the supervisor returns WATCH, Atlas may calculate an informational model-to-price comparison for regulation-time football 1X2 only. It must use the exact OddsPapi market metadata (`marketType=1x2`, `period=fulltime`, handicap 0, `playerProp=false`) and all three outcomes from the same bookmaker and market ID. Every quote must be mapped, active, fresh, and timestamped within 30 seconds of the other two. Never synthesize a complete market by combining different bookmakers.
+
+For each outcome, display the Atlas model probability, model fair odds (`1 / p`), decimal price, and gross theoretical expected value (`p × price − 1`), alongside the bookmaker's implied overround. Reject incomplete or conflicting quote sets and invalid model probability vectors. This is an experimental comparison, not a BET state or recommendation; it excludes costs, taxes, stake limits, settlement differences and future price movement, and is only as reliable as the model's out-of-sample calibration.
