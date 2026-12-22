@@ -98,3 +98,14 @@
 - [ ] Radar date range respects local calendar days and converts boundaries to UTC; fixture lookup uses Europe/Madrid date and kickoff identity.
 
 - [ ] Market audit rejects blank bookmaker/market/period/outcome identifiers, case/whitespace duplicate bookmaker labels and same-timestamp conflicting prices; only the newest unambiguous quote per bookmaker counts.
+
+
+## Comparación Atlas vs mercado (valor teórico 1X2)
+- [ ] Solo compara el mercado de fútbol 1X2 a tiempo reglamentario (`marketType=1x2`, `period=fulltime`, línea 0, sin prop de jugador).
+- [ ] Las tres selecciones local/empate/visitante deben proceder del mismo operador y del mismo ID de mercado.
+- [ ] Las tres cuotas deben estar activas, recientes, mapeadas y con marcas temporales dentro de 30 segundos.
+- [ ] Rechaza resultados desconocidos, incompletos, duplicados conflictivos o probabilidades Atlas inválidas.
+- [ ] Calcula cuota justa como `1 / probabilidad Atlas` y EV bruto como `(probabilidad Atlas × cuota decimal − 1) × 100`.
+- [ ] Expone margen implícito y hora de cada selección; no mezcla operadores para construir una terna artificial.
+- [ ] Solo muestra la comparación cuando el supervisor devuelve WATCH; cualquier otro veredicto bloquea el cálculo.
+- [ ] La salida es un indicador experimental, no una recomendación ni garantía; muestra limitaciones de calibración, liquidación, costes y límites.
