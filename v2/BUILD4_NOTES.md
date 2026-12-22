@@ -65,3 +65,5 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - Target events must be in 2026/27 (one season after the 2025/26 history). Events outside that freshness window are blocked. The adapter handles both object-shaped `score.ft` and array-shaped final scores.
 - OpenFootball is historical results data, not a live fixture/odds feed and not a source for injuries, lineups, referees or player metrics. OddsPapi remains required for Radar/quotes. API-Football key is now optional for the open-data fallback; when configured, API-Football remains a separate source/benchmark.
 - Attribution: openfootball/football.json, CC0 1.0 Universal. Raw source is pinned by commit in the Worker; cache TTL is 24 hours.
+
+- Market-audit hardening: bookmaker IDs are normalized before distinct-source counting; blank identity metadata is rejected; conflicting same-time prices from one bookmaker exclude that bookmaker from the comparison, while a later timestamp supersedes an older quote.
