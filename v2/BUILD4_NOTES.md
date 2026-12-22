@@ -60,7 +60,7 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 
 ## Historical data fallback — OpenFootball CC0 (22 Dec 2026)
 - Added a no-key Worker route for the pinned OpenFootball `2025-26` JSON datasets. The source repository is CC0 1.0 and the snapshot is pinned to commit `f27dcbef681db2c3195f9def62316ce497278781` (2026-05-26) for reproducibility.
-- Supported first divisions only: Spain Primera División, English Premier League, Bundesliga, Serie A and Ligue 1. Verified completed-result counts in the pinned files: 365/380, 353/380, 294/306, 344/380 and 282/306 respectively. Incomplete fixtures are excluded by the adapter.
+- Supported first divisions only: Spain Primera División, English Premier League, Bundesliga, Serie A and Ligue 1. Verified completed-result counts in the pinned files: 380/380, 380/380, 306/306, 380/380 and 305/306 respectively. Incomplete fixtures are excluded by the adapter.
 - The client requires an explicit competition-country match and exact normalized team presence in that competition dataset; it never chooses a league merely because both club names happen to appear in a different league. Unsupported competitions or ambiguous names return INSUFFICIENT_DATA.
 - Target events must be in 2026/27 (one season after the 2025/26 history). Events outside that freshness window are blocked. The adapter handles both object-shaped `score.ft` and array-shaped final scores.
 - OpenFootball is historical results data, not a live fixture/odds feed and not a source for injuries, lineups, referees or player metrics. OddsPapi remains required for Radar/quotes. API-Football key is now optional for the open-data fallback; when configured, API-Football remains a separate source/benchmark.
