@@ -17,4 +17,4 @@ test('bootstrap excludes fixtures on or after the prediction cutoff',()=>{let f=
 
 test('backtest excludes fixtures on or after prediction cutoff',()=>{let f=fixtures(),x=f.at(-1),before='2026-01-01',base=m.forecast(f,x.teams.home.id,x.teams.away.id,before,111,1000,30),future=[...f,{fixture:{date:'2027-01-01T00:00:00.000Z',status:{short:'FT'}},teams:{home:{id:99},away:{id:98}},goals:{home:9,away:0}}],withFuture=m.forecast(future,x.teams.home.id,x.teams.away.id,before,111,1000,30);assert.deepEqual(base.backtest,withFuture.backtest)});
 
-test('production forecast defaults to 300 bootstrap resamples',()=>{let f=fixtures(),x=f.at(-1),r=m.forecast(f,x.teams.home.id,x.teams.away.id,'2026-01-01',121,1000);assert.equal(r.parameterUncertainty.requestedSamples,300);assert.ok(r.parameterUncertainty.validSamples>=240)});
+test('production forecast defaults to 1000 bootstrap resamples',()=>{let f=fixtures(),x=f.at(-1),r=m.forecast(f,x.teams.home.id,x.teams.away.id,'2026-01-01',121,1000);assert.equal(r.parameterUncertainty.requestedSamples,1000);assert.ok(r.parameterUncertainty.validSamples>=800)});
