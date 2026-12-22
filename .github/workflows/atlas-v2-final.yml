@@ -19,6 +19,8 @@ jobs:
       - run: node --check v2/agents.js
       - run: node --check v2/market-audit.js
       - run: node --check v2/event-match.js
+      - run: node --check v2/connection-security.js
+      - run: node --check v2/openfootball-adapter.js
       - run: node --check worker/index-v2-paged.js
       - run: npm test
         working-directory: worker
