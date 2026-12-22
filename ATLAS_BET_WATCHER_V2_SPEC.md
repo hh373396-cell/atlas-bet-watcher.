@@ -117,6 +117,7 @@ Avoid green "sure bet" styling, certainty language, guaranteed returns, and pres
 - The existing OddsPapi connector supplies pre-match fixtures/odds/markets only within the configured account's actual coverage. It is not evidence of injuries, lineups, referees, player form, or historical performance.
 - Keep provider API keys server-side as secrets. Never place secrets in frontend code, Git history, screenshots, or chat.
 - The current Worker routes (/api/account, /api/sports, /api/markets, /api/fixtures, /api/odds) are a starting point for event discovery and prices, not a complete prediction data layer.
+- A pinned OpenFootball CC0 2025/26 historical adapter is available for five supported first divisions as a zero-key fallback. It must match an explicit competition and both teams; it is not a live fixture/odds feed and does not provide injuries, lineups or player data. API-Football remains optional for additional data/benchmark.
 - Add a separate sports-data adapter per provider, with source attribution, quotas, caching, schema validation and graceful degradation.
 - Free tiers may be limited, require registration/API keys, have delayed coverage, or prohibit some uses. Do not promise zero-cost full coverage until verified.
 - No paid service, subscription, API plan, domain, or hosting upgrade without explicit owner approval.
