@@ -3,7 +3,7 @@
  function poissonSample(l,r){const t=Math.exp(-l);let k=0,p=1;do{k++;p*=r()}while(p>t&&k<24);return k-1}
  function poissonPmf(l,max=14){const a=[Math.exp(-l)];for(let i=1;i<=max;i++)a[i]=a[i-1]*l/i;const tail=Math.max(0,1-a.reduce((s,x)=>s+x,0));a[max]+=tail;return a}
  function wilson(k,n){const z=1.96,p=k/n,z2=z*z,d=1+z2/n,m=(p+z2/(2*n))/d,h=z*Math.sqrt((p*(1-p)+z2/(4*n))/n)/d;return[Math.max(0,m-h),Math.min(1,m+h)]}
- function done(f){return ['FT','AET','PEN'].includes(f.fixture?.status?.short)&&Number.isFinite(Number(f.goals?.home))&&Number.isFinite(Number(f.goals?.away))}
+ function done(f){return f.fixture?.status?.short==='FT'&&Number.isFinite(Number(f.goals?.home))&&Number.isFinite(Number(f.goals?.away))}
  function rates(fixtures,homeId,awayId,before){
   const hist=fixtures.filter(f=>done(f)&&String(f.fixture?.date||'')<before).sort((a,b)=>String(a.fixture.date).localeCompare(String(b.fixture.date)));
   if(hist.length<30)throw Error('Menos de 30 partidos históricos previos en esta competición.');
