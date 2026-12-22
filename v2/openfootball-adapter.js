@@ -14,6 +14,6 @@
   if(!teams.has(homeId)||!teams.has(awayId))throw Error('La fuente histórica no contiene a ambos equipos con nombres inequívocos.');
   return{fixtures,homeId,awayId,season:payload.name||'OpenFootball 2025/26',completed:fixtures.filter(x=>x.fixture.status.short==='FT').length,source:'openfootball/football.json',license:'CC0-1.0'};
  }
- function seasonGap(startTime,historyStartYear=2025){const d=new Date(startTime);if(!Number.isFinite(d.getTime()))return null;const y=d.getUTCFullYear(),m=d.getUTCMonth()+1,start=m>=7?y:y-1;return start-historyStartYear}
- root.AtlasOpenFootball={prepare,seasonGap};
+ function leagueCode(tournament,country){const t=normalize(tournament||''),c=normalize(country||'');if(t.includes('laliga')||t.includes('spainprimeradivision')||t.includes('espanaprimeradivision')||(t.includes('primeradivision')&&c==='spain'))return'es1';if((t.includes('englishpremier')||t.includes('englandpremier')||t==='premierleague')&&(c==='england'||t.includes('english')||t.includes('england')))return'en1';if((t.includes('bundesliga')||t.includes('deutschebundesliga'))&&(c==='germany'||t.includes('german')||t.includes('deutsche')))return'de1';if((t.includes('seriea')||t.includes('italianseriea'))&&(c==='italy'||t.includes('italian')))return'it1';if((t.includes('ligue1')||t.includes('frenchligue1'))&&(c==='france'||t.includes('french')))return'fr1';return null}\n function seasonGap(startTime,historyStartYear=2025){const d=new Date(startTime);if(!Number.isFinite(d.getTime()))return null;const y=d.getUTCFullYear(),m=d.getUTCMonth()+1,start=m>=7?y:y-1;return start-historyStartYear}
+ root.AtlasOpenFootball={prepare,seasonGap,leagueCode};
 })(globalThis);
