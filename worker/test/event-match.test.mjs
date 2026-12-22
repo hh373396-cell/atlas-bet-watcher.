@@ -15,3 +15,5 @@ test('normalizes known 2025/26 Spanish league source aliases without fuzzy match
 test('does not collapse distinct club identities',()=>{const n=globalThis.AtlasEventMatch.normalize;assert.notEqual(n('Real Madrid'),n('Atlético Madrid'));assert.notEqual(n('Barcelona'),n('Barcelona B'));assert.notEqual(n('Real Betis'),n('Real Sociedad'))});
 
 test('normalizes OpenFootball common source variants without deleting Athletic',()=>{const n=globalThis.AtlasEventMatch.normalize;assert.equal(n('Rayo Vallecano de Madrid'),'rayovallecano');assert.equal(n('RCD Espanyol de Barcelona'),'espanyol');assert.equal(n('Athletic Club'),'athletic');assert.equal(n('Real Betis Balompie'),'realbetis');assert.equal(n('Real Sociedad de Futbol'),'realsociedad')});
+
+test('rejects reversed participant order to prevent swapping home and away probabilities',()=>{const selected={participant1Name:'Liverpool FC',participant2Name:'Manchester United',startTime:'2026-12-22T20:00:00Z'};const reversed=[{teams:{home:{name:'Manchester United'},away:{name:'Liverpool'}},fixture:{date:'2026-12-22T20:00:00Z'}}];assert.equal(find(selected,reversed),null)});
