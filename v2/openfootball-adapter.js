@@ -43,7 +43,7 @@
   function leagueCode(tournament, country) {
     const t = normalize(tournament || '');
     const c = normalize(country || '');
-    if (t.includes('laliga') || (t.includes('primeradivision') && c === 'spain') || t.includes('spainprimeradivision') || t.includes('espanaprimeradivision')) return 'es1';
+    if (t.includes('laliga') || (t.includes('primeradivision') && c === 'spain') || t.includes('spainprimeradivision') || t.includes('espanaprimeradivision') || t.includes('primeradivisionspain')) return 'es1';
     if ((t.includes('premierleague') && c === 'england') || t.includes('englishpremier') || t.includes('englandpremier') || t.includes('premierleagueengland') || t.includes('englandpremierleague')) return 'en1';
     if ((t.includes('bundesliga') && c === 'germany') || t.includes('germanbundesliga') || t.includes('deutschebundesliga') || t.includes('bundesligagermany') || t.includes('germanybundesliga')) return 'de1';
     if ((t.includes('seriea') && c === 'italy') || t.includes('italianseriea') || t.includes('italyseriea') || t.includes('serieaitaly')) return 'it1';
