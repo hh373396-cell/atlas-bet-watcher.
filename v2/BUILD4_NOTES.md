@@ -67,3 +67,11 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - Attribution: openfootball/football.json, CC0 1.0 Universal. Raw source is pinned by commit in the Worker; cache TTL is 24 hours.
 
 - Market-audit hardening: bookmaker IDs are normalized before distinct-source counting; blank identity metadata is rejected; conflicting same-time prices from one bookmaker exclude that bookmaker from the comparison, while a later timestamp supersedes an older quote.
+
+
+## Model integrity and market value comparison — 22 Dec 2026
+- Regulation-time football training/backtests now accept only fixtures marked `FT`; extra-time (`AET`) and penalty-shootout (`PEN`) results are excluded so they cannot contaminate 90-minute 1X2 probabilities.
+- Cross-provider fixture matching now preserves the documented home/away participant order. A reversed pair is rejected rather than silently swapping local and visitor probabilities.
+- Added `value-audit.js`: it compares Atlas probabilities with a complete 1X2 fulltime market only when all three outcomes come from the same bookmaker and market ID, are active/fresh/mapped, and have no more than 30 seconds timestamp skew. It reports model fair odds, gross theoretical EV and bookmaker overround; it never creates a BET state and explicitly discloses costs, settlement and calibration limitations.
+- The comparison is displayed only when the supervisor returns WATCH. Missing, stale, incomplete or mismatched markets produce no value calculation.
+- GitHub Actions exact-head validation: 104 tests passed, 0 failed; all JavaScript syntax checks passed on `0fb366ce0e5934ae8b88c1974e8a7e35a30e406e`.
