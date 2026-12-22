@@ -7,7 +7,7 @@
   const agents=[];
   const dataOk=input.eventLinked===true&&Number(input.historyMatches)>=30&&Number(input.seasonGap)>=0&&Number(input.seasonGap)<=1;
   agents.push(mk('Agente de integridad y procedencia',dataOk,
-   dataOk?'Evento vinculado de forma inequívoca; '+input.historyMatches+' partidos previos; antigüedad '+input.seasonGap+' temporada(s).':'Vínculo del evento, historial mínimo o vigencia de temporada no superados.',true));
+   dataOk?'Evento del feed y equipos históricos vinculados; fuente '+(input.historySource||'deportiva conectada')+'; '+input.historyMatches+' partidos previos; antigüedad '+input.seasonGap+' temporada(s).':'Vínculo del evento, historial mínimo o vigencia de temporada no superados.',true));
   const keys=['home','draw','away'],sum=keys.reduce((s,k)=>s+Number(p[k]||0),0);
   const simOk=Number(f.scenarios)>=1000&&keys.every(k=>finite(p[k])&&p[k]>=0&&p[k]<=1)&&Math.abs(sum-1)<=0.005;
   agents.push(mk('Agente estadístico',simOk,
