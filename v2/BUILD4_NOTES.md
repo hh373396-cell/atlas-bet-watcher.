@@ -54,3 +54,5 @@ Do not merge to main or switch GitHub Pages until live end-to-end testing, real 
 - Frontend connection settings now reject arbitrary HTTPS hosts, URL credentials, custom paths, query strings and fragments; the Atlas token is sent only to a root `*.workers.dev` URL.
 - Worker CORS is restricted to `https://hh373396-cell.github.io` rather than `*`; the deployed PWA shares this origin. Regression tests cover the allowlist and CORS response.
 - Test runner uses sequential file execution to reduce resource contention from seeded bootstrap/backtest tests.
+
+- Aumentado el bootstrap de incertidumbre de parámetros de 300 a 1.000 remuestreos por predicción. Se requieren al menos 800 válidos para mostrar el intervalo percentil del 95%; de lo contrario queda como no estimable y el supervisor debe bloquear WATCH.
