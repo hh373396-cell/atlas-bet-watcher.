@@ -35,7 +35,7 @@
  }
  function validationStatus(bt){return bt?.status==='TIME_ORDERED_BACKTEST_100_PLUS'&&bt.brier<bt.baselineBrier&&bt.logLoss<bt.baselineLogLoss?'PROMISING_NOT_CALIBRATED':'NOT_VALIDATED'}
  function quantile(values,q){const a=[...values].sort((x,y)=>x-y);if(!a.length)return null;const p=(a.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return a[lo]+(a[hi]-a[lo])*(p-lo)}
- function bootstrapIntervals(fixtures,homeId,awayId,before,seed,replicates=300){
+ function bootstrapIntervals(fixtures,homeId,awayId,before,seed,replicates=1000){
   const prior=fixtures.filter(f=>done(f)&&String(f.fixture?.date||'')<before);
   if(prior.length<30)return{intervals:null,validSamples:0,requestedSamples:replicates};
   const random=rng((Number(seed)||20261222)^0x9e3779b9),values={home:[],draw:[],away:[],btts:[],over25:[]};
@@ -48,7 +48,7 @@
   else return{intervals:null,validSamples,requestedSamples:replicates};
   return{intervals,validSamples,requestedSamples:replicates};
  }
- function forecast(fixtures,homeId,awayId,before,seed,scenarios=10000,bootstrapReplicates=300){
+ function forecast(fixtures,homeId,awayId,before,seed,scenarios=10000,bootstrapReplicates=1000){
   const r=rates(fixtures,homeId,awayId,before),n=Math.max(1000,Math.min(100000,Math.floor(scenarios))),random=rng(Number(seed)||20261222),c={home:0,draw:0,away:0,btts:0,over25:0};
   for(let i=0;i<n;i++){const h=poissonSample(r.lambdaHome,random),a=poissonSample(r.lambdaAway,random);if(h>a)c.home++;else if(h===a)c.draw++;else c.away++;if(h>0&&a>0)c.btts++;if(h+a>=3)c.over25++}
   const probabilities={},intervals={};for(const k in c){probabilities[k]=c[k]/n;intervals[k]=wilson(c[k],n)}
