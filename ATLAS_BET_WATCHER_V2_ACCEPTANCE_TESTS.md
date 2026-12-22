@@ -96,3 +96,5 @@
 - [ ] Calibration agent rejects missing ECE or materially worse calibration than baseline.
 
 - [ ] Radar date range respects local calendar days and converts boundaries to UTC; fixture lookup uses Europe/Madrid date and kickoff identity.
+
+- [ ] Market audit rejects blank bookmaker/market/period/outcome identifiers, case/whitespace duplicate bookmaker labels and same-timestamp conflicting prices; only the newest unambiguous quote per bookmaker counts.
