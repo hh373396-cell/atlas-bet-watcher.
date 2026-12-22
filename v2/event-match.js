@@ -8,7 +8,7 @@
   if(!home||!away||!Number.isFinite(start))return null;
   return fixtures.find(x=>{
    const h=normalize(x.teams?.home?.name),a=normalize(x.teams?.away?.name),time=Date.parse(x.fixture?.date||'');
-   return Number.isFinite(time)&&Math.abs(start-time)<=maxDeltaMs&&((h===home&&a===away)||(h===away&&a===home));
+   return Number.isFinite(time)&&Math.abs(start-time)<=maxDeltaMs&&h===home&&a===away;
   })||null;
  }
  root.AtlasEventMatch={normalize,find};
