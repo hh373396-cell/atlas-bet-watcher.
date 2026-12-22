@@ -34,7 +34,7 @@ No pongas ninguna de estas claves en archivos del repositorio ni en el chat.
 3. Pulsa Run workflow, selecciona la rama v2-build y escribe exactamente DEPLOY-V2 en el campo de confirmación.
 4. Espera a que termine. Si falla, abre el registro del paso fallido; no repitas el despliegue hasta corregir el error.
 
-El registro de Wrangler mostrará la dirección pública workers.dev del Worker. Copia esa URL y guárdala.
+El registro de Wrangler mostrará la dirección pública del Worker llamado `atlas-bet-watcher-api`, con formato `https://atlas-bet-watcher-api.<subdominio-de-cuenta>.workers.dev`. Copia esa URL exacta y guárdala. La aplicación rechaza cualquier otro Worker o dominio para impedir que el token de Atlas se envíe a un endpoint ajeno.
 
 ## 5. Conectar la aplicación de prueba
 Abre el archivo ATLAS_BET_WATCHER_2_RELEASE_BUILD4.html desde la rama v2-build mediante un alojamiento HTTPS de prueba, introduce la URL del Worker y el mismo ATLAS_ACCESS_TOKEN. La versión de producción v1.3.3 permanece intacta.
