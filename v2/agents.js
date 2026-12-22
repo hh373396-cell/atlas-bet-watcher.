@@ -18,7 +18,7 @@
   const calibrationQualityOk=Number(b.samples)>=100&&finite(b.ece)&&finite(b.baselineEce)&&b.ece<=0.20&&b.ece<=b.baselineEce+0.03;
   agents.push(mk('Agente de calibración probabilística',calibrationQualityOk,
    calibrationQualityOk?'Error de calibración ECE '+b.ece.toFixed(3)+' dentro del límite y sin empeorar materialmente la referencia ('+b.baselineEce.toFixed(3)+').':'Calibración ECE ausente, muestra insuficiente o error superior al límite/referencia.',true));
-  const pu=f.parameterUncertainty||{},pi=pu.intervals||{},intervalsOk=keys.every(k=>Array.isArray(iv[k])&&iv[k].length===2&&finite(iv[k][0])&&finite(iv[k][1])&&iv[k][0]>=0&&iv[k][1]<=1&&iv[k][0]<=iv[k][1]&&Array.isArray(pi[k])&&pi[k].length===2&&finite(pi[k][0])&&finite(pi[k][1])&&pi[k][0]>=0&&pi[k][1]<=1&&pi[k][0]<=pi[k][1])&&Number(pu.validSamples)>=240;
+  const pu=f.parameterUncertainty||{},pi=pu.intervals||{},intervalsOk=keys.every(k=>Array.isArray(iv[k])&&iv[k].length===2&&finite(iv[k][0])&&finite(iv[k][1])&&iv[k][0]>=0&&iv[k][1]<=1&&iv[k][0]<=iv[k][1]&&Array.isArray(pi[k])&&pi[k].length===2&&finite(pi[k][0])&&finite(pi[k][1])&&pi[k][0]>=0&&pi[k][1]<=1&&pi[k][0]<=pi[k][1])&&Number(pu.validSamples)>=800;
   const redOk=simOk&&intervalsOk&&finite(f.lambdaHome)&&finite(f.lambdaAway)&&f.lambdaHome>0&&f.lambdaAway>0&&f.lambdaHome<=8&&f.lambdaAway<=8&&finite(b.brier)&&finite(b.logLoss);
   agents.push(mk('Agente auditor adversarial',redOk,
    redOk?'Intento de refutación superado: rangos, intervalos, tasas y métricas tienen consistencia básica.':'El auditor ha encontrado probabilidades, intervalos Monte Carlo/bootstrap, tasas o métricas incoherentes; exige revisar el pronóstico.',true));
