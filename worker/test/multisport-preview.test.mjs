@@ -49,7 +49,7 @@ test('discovery performs one account quota read and reserves catalogue cost cons
 
 test('quote extraction does not mistake an old unchanged price for a stale price',()=>{
  const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
- assert.match(app,/fresh:Number\.isFinite\(Date\.parse\(p\.changedAt\|\|''\)\)/);
+ assert.match(app,/validChangedAt=value=>\{const t=Date\.parse\(value\|\|''\);return Number\.isFinite\(t\)&&t<=Date\.now\(\)\+300000\}/);
  assert.doesNotMatch(app,/120000/);
 });
 
@@ -58,4 +58,10 @@ test('preview labels active quotes without claiming last-change recency',()=>{
  assert.match(app,/Activa · hora válida/);
  assert.match(app,/grupo recibido en una misma respuesta de OddsPapi/);
  assert.doesNotMatch(app,/x\.skewMs/);
+});
+
+test('quote extraction rejects implausibly future timestamps but accepts unchanged old prices',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.match(app,/t<=Date\.now\(\)\+300000/);
+ assert.doesNotMatch(app,/120000/);
 });
