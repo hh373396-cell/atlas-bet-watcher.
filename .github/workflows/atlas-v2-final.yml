@@ -17,6 +17,8 @@ jobs:
       - run: node --check v2/app-release4.js
       - run: node --check v2/model-release.js
       - run: node --check v2/agents.js
+      - run: node --check v2/discovery-agents.js
+      - run: node --check v2/app-release5.js
       - run: node --check v2/market-audit.js
       - run: node --check v2/event-match.js
       - run: node --check v2/connection-security.js
