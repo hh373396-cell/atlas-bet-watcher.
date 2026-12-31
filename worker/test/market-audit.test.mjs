@@ -22,7 +22,7 @@ test('normalizes accented bookmaker labels before counting independent sources',
 test('rejects quote timestamps more than five minutes in the future',()=>{const future=new Date(Date.now()+3600000).toISOString();const r=analyze([q('A',2,future),q('B',2.1),q('C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.eligibleQuotes,2)});
 
 test('does not count a bookmaker clone as an independent source',()=>{const r=analyze([q('Book A',2),q('Book A ES',2.05,'2026-12-22T12:00:01Z',{cloneOf:'Book A',canonicalBook:'Book A'}),q('Book B',2.1),q('Book C',2.2)]);assert.equal(r.comparableGroups,1);assert.equal(r.anomalies.length,0)});
-test('conflicting prices from a bookmaker and its clone are excluded together',()=>{const r=analyze([q('Book A',2),q('Book A ES',2.4,'2026-12-22T12:00:00Z',{cloneOf:'Book A'}),q('Book B',2.1),q('Book C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.conflictingBookQuotes,1)});
+test('conflicting prices from a bookmaker and its clone are excluded together',()=>{const r=analyze([q('Book A',2),q('Book A ES',2.4,'2026-12-22T12:00:00Z',{cloneOf:'Book A',canonicalBook:'Book A'}),q('Book B',2.1),q('Book C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.conflictingBookQuotes,1)});
 
 test('resolves transitive bookmaker clone chains to one independent source',()=>{const r=analyze([q('Root Book',2),q('Clone One',2.05,'2026-12-22T12:00:01Z',{canonicalBook:'Root Book'}),q('Clone Two',2.1,'2026-12-22T12:00:02Z',{canonicalBook:'Root Book'}),q('Book B',2.2)]);assert.equal(r.comparableGroups,0)});
 
