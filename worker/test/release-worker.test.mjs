@@ -35,3 +35,5 @@ test('95 percent interval labels distinguish Monte Carlo error from model-parame
 
 test('OddsPapi fixture discovery rejects a 48-hour or longer range',async()=>{const r=await worker.fetch(req('/api/fixtures?sportId=10&from=2026-12-21T00:00:00Z&to=2026-12-23T00:00:00Z'),env);assert.equal(r.status,400)});
 test('OddsPapi fixture discovery accepts a 36-hour UTC range',async()=>{const old=globalThis.fetch;globalThis.fetch=async()=>new Response('[]',{status:200});try{const r=await worker.fetch(req('/api/fixtures?sportId=10&from=2026-12-21T00:00:00Z&to=2026-12-22T12:00:00Z'),env);assert.equal(r.status,200)}finally{globalThis.fetch=old}});
+
+test('preview deployment remains branch-isolated and requires an explicit tag or dispatch confirmation',async()=>{const {readFileSync}=await import('node:fs');const wf=readFileSync(new URL('../../.github/workflows/deploy-atlas-v2-worker.yml',import.meta.url),'utf8');assert.match(wf,/atlas-v2-preview-deploy-\*/);assert.match(wf,/inputs\.confirm_branch == 'DEPLOY-V2'/);assert.match(wf,/git rev-parse refs\/remotes\/origin\/v2-build/);assert.match(wf,/git rev-parse HEAD/);});
