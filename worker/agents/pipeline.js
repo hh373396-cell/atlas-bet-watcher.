@@ -7,13 +7,13 @@ const nowMs = value => {
 };
 const finite = n => Number.isFinite(Number(n));
 const key = v => String(v ?? '').trim().toLowerCase();
-const sameContract = (a,b) =>
-  key(a.eventId) === key(b.eventId) &&
-  key(a.market) === key(b.market) &&
-  key(a.selection) === key(b.selection) &&
-  key(a.period) === key(b.period) &&
-  key(a.line ?? '') === key(b.line ?? '') &&
-  key(a.settlement) === key(b.settlement);
+const sameContract = (a,b) => {
+  if (!a || !b) return false;
+  const required = ['eventId','market','selection','period','settlement'];
+  if (required.some(k => !key(a[k]) || !key(b[k]))) return false;
+  return required.every(k => key(a[k]) === key(b[k])) &&
+    key(a.line ?? '') === key(b.line ?? '');
+};
 
 function eventKey(e) {
   return [e.sport,e.competition,e.home,e.away,e.startTime].map(key).join('|');
@@ -52,7 +52,7 @@ export function runAgentPipeline(input = {}) {
 
   const findings = [];
   for (const event of candidates) {
-    const eventQuotes = quotes.filter(q => key(q.eventId) === key(event.eventId));
+    const eventQuotes = quotes.filter(q => q && typeof q === 'object' && key(q.eventId) === key(event.eventId));
     const fresh = eventQuotes.filter(q => validPrice(q,now,maxAgeMs));
     const stale = eventQuotes.length - fresh.length;
     trace.push(audit('DATA_AUDITOR',fresh.length?'COMPLETED':'BLOCKED',
@@ -85,7 +85,7 @@ export function runAgentPipeline(input = {}) {
       trace.push(audit('ANOMALY_DETECTOR','COMPLETED','No se detectó una discrepancia que supere los filtros.',{eventId:event.eventId}));
     }
 
-    const eventForecasts = forecasts.filter(f=>key(f.eventId)===key(event.eventId));
+    const eventForecasts = forecasts.filter(f=>f && typeof f === 'object' && key(f.eventId)===key(event.eventId));
     const validated = eventForecasts.filter(f =>
       f.independent === true && f.validationStatus === 'VALIDATED' &&
       f.modelVersion && Number(f.scenarios) >= 1000 &&
