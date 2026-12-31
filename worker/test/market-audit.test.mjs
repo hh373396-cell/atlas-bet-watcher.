@@ -16,3 +16,5 @@ test('normalizes bookmaker case and whitespace before counting independent sourc
 test('excludes a bookmaker with conflicting prices at the same timestamp',()=>{const r=analyze([q('A',2),q('a',2.4),q('B',2.1),q('C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.conflictingBookQuotes,1)});
 test('uses the newest quote from a bookmaker when timestamps differ',()=>{const r=analyze([q('A',2,'2026-12-22T12:00:00Z'),q('a',2.1,'2026-12-22T12:00:10Z'),q('B',2.05,'2026-12-22T12:00:10Z'),q('C',2.1,'2026-12-22T12:00:10Z')]);assert.equal(r.comparableGroups,1);assert.equal(r.conflictingBookQuotes,0)});
 test('normalizes metadata whitespace and case before grouping',()=>{const r=analyze([q('A',2,'2026-12-22T12:00:00Z',{market:' 1X2 ',period:'ft',outcome:' HOME '}),q('B',2.1),q('C',2.2)]);assert.equal(r.comparableGroups,1)});
+
+test('normalizes accented bookmaker labels before counting independent sources',()=>{const r=analyze([q('Café',2),q('Cafe',2.4),q('Book B',2.1),q('Book C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.conflictingBookQuotes,1)});
