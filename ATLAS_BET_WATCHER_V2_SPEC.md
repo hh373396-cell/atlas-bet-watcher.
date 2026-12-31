@@ -69,7 +69,7 @@ No model is called "AI prediction" merely because it runs Monte Carlo. Forecasts
 
 - Match event, competition, start time, market type, period, line/handicap, settlement rules and selection definitions exactly.
 - Never combine incompatible operators, periods, lines, overtime rules, or market definitions.
-- Reject stale prices, suspended/inactive prices, incomplete outcome sets, missing timestamps, excessive timestamp skew, and unverified operator mappings.
+- Reject suspended/inactive prices, incomplete outcome sets, missing or malformed timestamps, and unverified operator mappings. Determine freshness from the provider's bookmaker, market and selection activity flags; last-change age alone is not a stale signal.
 - Compute implied probabilities with overround handling and a documented de-vig method; do not treat raw implied probabilities as true probabilities.
 - Compare Atlas forecast with the best valid price and calculate fair odds and expected value.
 - Apply uncertainty and model-error buffers. A tiny theoretical edge is not enough.
@@ -221,6 +221,6 @@ Live panel requirements:
 
 ### Model-to-market value comparison (football 1X2 only, initial release)
 
-When the supervisor returns WATCH, Atlas may calculate an informational model-to-price comparison for regulation-time football 1X2 only. It must use the exact OddsPapi market metadata (`marketType=1x2`, `period=fulltime`, handicap 0, `playerProp=false`) and all three outcomes from the same bookmaker and market ID. Every quote must be mapped, active, fresh, and timestamped within 30 seconds of the other two. Never synthesize a complete market by combining different bookmakers.
+When the supervisor returns WATCH, Atlas may calculate an informational model-to-price comparison for regulation-time football 1X2 only. It must use the exact OddsPapi market metadata (`marketType=1x2`, `period=fulltime`, handicap 0, `playerProp=false`) and all three outcomes from the same bookmaker and market ID. Every quote must be mapped, and the bookmaker, market and selection must all be active. All three outcomes must come from the same OddsPapi odds response and have valid source timestamps. Do not treat an old `changedAt` value or a difference between last-change timestamps as proof of staleness; OddsPapi states that an active price may remain unchanged for hours. Never synthesize a complete market by combining different bookmakers.
 
 For each outcome, display the Atlas model probability, model fair odds (`1 / p`), decimal price, and gross theoretical expected value (`p × price − 1`), alongside the bookmaker's implied overround. Reject incomplete or conflicting quote sets and invalid model probability vectors. This is an experimental comparison, not a BET state or recommendation; it excludes costs, taxes, stake limits, settlement differences and future price movement, and is only as reliable as the model's out-of-sample calibration.
