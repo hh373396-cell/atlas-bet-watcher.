@@ -1,6 +1,7 @@
 (function(root){
  'use strict';
  const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ const validTime=value=>{const t=Date.parse(value||'');return Number.isFinite(t)&&t<=Date.now()+300000};
  function side(name){
   const n=norm(name);
   if(['1','home','local'].includes(n))return'home';
@@ -12,7 +13,7 @@
   const keys=['home','draw','away'],sum=keys.reduce((s,k)=>s+Number(probabilities?.[k]||0),0);
   if(!keys.every(k=>Number.isFinite(probabilities?.[k])&&probabilities[k]>=0&&probabilities[k]<=1)||Math.abs(sum-1)>.005)
    return{status:'INVALID_MODEL_PROBABILITIES',groups:[],eligibleQuotes:0};
-  const eligible=rows.filter(q=>q&&q.active===true&&q.fresh===true&&q.mapped===true&&q.marketType==='1x2'&&norm(q.period)==='fulltime'&&Number(q.handicap||0)===0&&q.playerProp===false&&!String(q.player||'').trim()&&side(q.outcomeName)&&String(q.book||'').trim()&&Number.isFinite(Number(q.price))&&Number(q.price)>1&&Number.isFinite(Date.parse(q.changedAt||'')));
+  const eligible=rows.filter(q=>q&&q.active===true&&q.fresh===true&&q.mapped===true&&q.marketType==='1x2'&&norm(q.period)==='fulltime'&&Number(q.handicap||0)===0&&q.playerProp===false&&!String(q.player||'').trim()&&side(q.outcomeName)&&String(q.book||'').trim()&&Number.isFinite(Number(q.price))&&Number(q.price)>1&&validTime(q.changedAt));
   const grouped=new Map();
   for(const q of eligible){
    const key=norm(q.book)+'|'+String(q.market);
