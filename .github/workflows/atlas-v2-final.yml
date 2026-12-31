@@ -26,3 +26,8 @@ jobs:
       - run: node --check worker/index-v2-paged.js
       - run: npm test
         working-directory: worker
+      - name: One-time live OddsPapi smoke test (no secrets printed)
+        if: github.event_name == 'pull_request' && hashFiles('.github/ODDS_SMOKE_ONCE') != ''
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: node worker/test/odds-live-smoke.mjs
