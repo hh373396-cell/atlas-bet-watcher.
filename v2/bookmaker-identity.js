@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- function normalize(value){return String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase()}
+ function normalize(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()}
  function buildMap(rows=[]){
   const bySlug=new Map(),byName=new Map(),map=new Map();
   for(const row of rows){if(row?.slug)bySlug.set(normalize(row.slug),row);if(row?.bookmakerName)byName.set(normalize(row.bookmakerName),row)}
