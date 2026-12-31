@@ -34,3 +34,10 @@ test('requires exact market contract match',()=>{
  const r=runAgentPipeline({now,events:[event],quotes:[{...quote('A',2.2),period:'including-overtime'},{...quote('B',2.21),period:'including-overtime'}],forecasts:[forecast]});
  assert.equal(r.findings[0].status,'INSUFFICIENT_DATA');
 });
+
+test('unconfirmed price anomalies are review-only, never WATCH recommendations',()=>{
+ const r=runAgentPipeline({now,events:[event],quotes:[quote('A',2.1),quote('B',1.8),quote('C',1.7),quote('D',2.6)]});
+ assert.equal(r.findings.some(x=>x.status==='ANOMALY_REVIEW'&&x.actionable===false),true);
+ assert.equal(r.findings.some(x=>x.status==='WATCH'),false);
+ assert.equal(r.status,'INSUFFICIENT_DATA');
+});
