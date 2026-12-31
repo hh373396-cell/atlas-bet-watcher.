@@ -21,6 +21,11 @@ const account = await get("/account");
 const subscriptions = Array.isArray(account.subscriptions) ? account.subscriptions : [];
 const active = subscriptions.find(x => x.is_active) || subscriptions[0] || {};
 const allowed = Array.isArray(active.sport_ids) ? active.sport_ids.map(Number) : [];
+const entitledBooks = Object.keys(active.bookmakers || {}).sort();
+const bookmakerCatalog = await get('/bookmakers');
+const catalog = Array.isArray(bookmakerCatalog) ? bookmakerCatalog : (Array.isArray(bookmakerCatalog.bookmakers) ? bookmakerCatalog.bookmakers : []);
+const targetNames = ['bet365','winamax'];
+const entitledTargets = targetNames.map(name => ({name, entitled: entitledBooks.some(slug => slug.toLowerCase() === name || slug.toLowerCase().startsWith(name + '.'))}));
 if (!allowed.length) throw new Error("La cuenta no devolvió sport_ids habilitados.");
 const sportsData = await get("/sports", { language: "en" });
 const sports = Array.isArray(sportsData) ? sportsData : (Array.isArray(sportsData.sports) ? sportsData.sports : []);
@@ -62,11 +67,12 @@ const oddsData = await get("/odds", { fixtureId: selected.fixture.fixtureId, lan
 const root = Array.isArray(oddsData) ? oddsData[0] : oddsData;
 const books = root && root.bookmakerOdds && typeof root.bookmakerOdds === "object" ? root.bookmakerOdds : {};
 let activePrices = 0;
-for (const book of Object.values(books)) {
+const pricesByBook = {};
+for (const [bookName, book] of Object.entries(books)) {
   for (const market of Object.values(book?.markets || {})) {
     for (const outcome of Object.values(market?.outcomes || {})) {
       for (const player of Object.values(outcome?.players || {})) {
-        if (player?.active === true && Number.isFinite(Number(player.price)) && Number(player.price) > 1) activePrices++;
+        if (player?.active === true && Number.isFinite(Number(player.price)) && Number(player.price) > 1) { activePrices++; pricesByBook[bookName] = (pricesByBook[bookName] || 0) + 1; }
       }
     }
   }
@@ -74,7 +80,13 @@ for (const book of Object.values(books)) {
 console.log("ODDSPAPI_SMOKE_OK");
 console.log("Deporte: " + (selected.sport.sportName || selected.sport.slug || selected.sport.sportId));
 console.log("Eventos próximos con cuotas: " + selected.count);
-console.log("Casas devueltas: " + Object.keys(books).length);
+console.log("Casas autorizadas por la suscripción: " + entitledBooks.length);
+console.log("Casas en catálogo: " + catalog.length);
+console.log("bet365 / Winamax autorizadas: " + entitledTargets.map(x => x.name + '=' + (x.entitled ? 'sí' : 'no')).join(' · '));
+console.log("Casas devueltas en el evento: " + Object.keys(books).length);
+console.log("Precios por casa: " + Object.entries(pricesByBook).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>n + '=' + c).join(', '));
+const clones = catalog.filter(x => x.cloneOf && Object.prototype.hasOwnProperty.call(books, x.slug));
+console.log("Clones presentes en el evento: " + (clones.length ? clones.map(x => x.slug + '→' + x.cloneOf).join(', ') : 'ninguno'));
 console.log("Precios activos válidos: " + activePrices);
 console.log("Hora del evento: " + selected.fixture.startTime);
 if (!Object.keys(books).length || !activePrices) throw new Error("La API respondió, pero no devolvió precios activos utilizables.");
