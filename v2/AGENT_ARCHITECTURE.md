@@ -49,3 +49,19 @@ LLM output is untrusted commentary until verified by deterministic checks. LLMs 
 - Missing market metadata never produces a confirmed misprice.
 - Supervisor cannot emit a bet instruction or trigger bookmaker actions.
 - All gate outcomes have automated tests.
+
+
+## Multi-sport discovery layer (Preview 5)
+
+A separate deterministic discovery team now complements the football event reviewers:
+
+- **SCOUT** checks that the fixture ID, sport, participants, start time and provider odds flag are present.
+- **DATA AUDITOR** checks that actual quote rows were returned.
+- **ODDS HUNTER** ranks market coverage only when the market audit finds comparable groups with at least three active, fresh, correctly mapped prices and acceptable timestamp skew.
+- **ANOMALY DETECTOR** flags possible price outliers for review; it does not call them confirmed mistakes or positive expected value.
+- **SPORT ANALYST** identifies whether a sport has a model path. The current independently researched forecast path is football only; other sports remain unmodelled and cannot be promoted to a bet candidate.
+- **RISK MANAGER** always returns NO_BET for the discovery scan. Its output is a watchlist for subsequent individual analysis, not a wagering instruction.
+
+The scan rotates through the sport IDs included in the active OddsPapi subscription, at most two sports per day on this device. It reads the account quota before querying and uses a conservative request budget. The free OddsPapi plan currently documents 250 billable requests per month; account and historical-odds endpoints are non-billable, while sports, markets, fixtures and odds endpoints consume quota. Catalog responses are cached by the Worker. A scan is skipped when the remaining budget is insufficient. A device-local daily cap is a UX safeguard, not a shared account-wide lock.
+
+This is user-triggered discovery, not a background service. Cloudflare Cron, durable scan history and push notifications are not yet enabled. No agent claims to be continuously working when no scan is running.
