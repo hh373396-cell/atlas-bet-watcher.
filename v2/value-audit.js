@@ -8,7 +8,7 @@
   if(['2','away','visitor','visitante'].includes(n))return'away';
   return null;
  }
- function analyze(probabilities,rows=[],maxSkewMs=30000){
+ function analyze(probabilities,rows=[]){
   const keys=['home','draw','away'],sum=keys.reduce((s,k)=>s+Number(probabilities?.[k]||0),0);
   if(!keys.every(k=>Number.isFinite(probabilities?.[k])&&probabilities[k]>=0&&probabilities[k]<=1)||Math.abs(sum-1)>.005)
    return{status:'INVALID_MODEL_PROBABILITIES',groups:[],eligibleQuotes:0};
@@ -24,14 +24,13 @@
   const groups=[];
   for(const g of grouped.values()){
    if(g.conflict||g.quotes.size!==3)continue;
-   const quotes=keys.map(k=>g.quotes.get(k)),times=quotes.map(q=>Date.parse(q.changedAt)),skew=Math.max(...times)-Math.min(...times);
-   if(skew>maxSkewMs)continue;
+   const quotes=keys.map(k=>g.quotes.get(k));
    const selections={};
    for(const k of keys){const q=g.quotes.get(k),p=probabilities[k],price=Number(q.price);selections[k]={price,changedAt:q.changedAt,modelProbability:p,fairOdds:p>0?1/p:null,impliedProbability:1/price,expectedValuePct:(p*price-1)*100}}
    const overround=keys.reduce((s,k)=>s+1/selections[k].price,0)-1;
-   groups.push({book:g.book,market:g.market,skewMs:skew,overroundPct:overround*100,selections});
+   groups.push({book:g.book,market:g.market,snapshot:'single_odds_response',overroundPct:overround*100,selections});
   }
-  return{status:groups.length?'COMPARABLE_1X2_QUOTES':'NO_COMPLETE_COMPARABLE_1X2_QUOTES',groups,eligibleQuotes:eligible.length,requiredOutcomes:3,maxTimestampSkewMs:maxSkewMs,disclaimer:'Indicador teórico, no recomendación. Depende de la validez y calibración del modelo, de las reglas de liquidación y de que las cuotas sigan disponibles.'};
+  return{status:groups.length?'COMPARABLE_1X2_QUOTES':'NO_COMPLETE_COMPARABLE_1X2_QUOTES',groups,eligibleQuotes:eligible.length,requiredOutcomes:3,snapshotComparable:true,disclaimer:'Indicador teórico, no recomendación. Depende de la validez y calibración del modelo, de las reglas de liquidación y de que las cuotas sigan disponibles.'};
  }
  root.AtlasValueAudit={analyze};
 })(globalThis);
