@@ -13,7 +13,7 @@ Last updated: 2026-12-31
 - Latest CI run: [52987936483](https://github.com/hh373396-cell/atlas-bet-watcher./actions/runs/52987936483) — **150 tests passed, 0 failed**, JavaScript syntax checks passed.
 - Authenticated OddsPapi coverage check: [52986190403](https://github.com/hh373396-cell/atlas-bet-watcher./actions/runs/52986190403). The active subscription included 366 bookmaker slugs; the provider catalogue returned 327 entries; bet365 and Winamax (`winamax.es`) were entitled. A sampled Ice Hockey fixture returned 187 bookmaker entries and 10,852 active valid prices. Of the 187 entries, 71 were identified as clones; the catalogue's `cloneOf` graph resolved to 116 canonical groups for that fixture.
 
-## Evidence limitations
+## Simplicity and automation requirements\n\n- The release 5 mobile-first UI now puts one clear action first: **Buscar oportunidades**. Manual event selection is tucked under an advanced-tools disclosure, and technical agent review is collapsed by default.\n- The user-facing flow is intended to be: open app → run the radar → review only evidence-gated findings → decide independently whether to place a bet.\n- The current radar is still user-triggered and quota-limited; automatic scheduled/background discovery is not yet deployed. Do not describe this preview as fully automated until a hosted scheduler, live Worker, and end-to-end iPhone checks exist.\n\n## Evidence limitations
 
 - The 116 canonical groups are based on the provider's published `cloneOf` metadata. This does not prove that every remaining feed is technically independent; unmarked upstream duplicates may exist.
 - The live API test verifies authentication, subscription access and data retrieval, not predictive accuracy or profitable opportunities.
