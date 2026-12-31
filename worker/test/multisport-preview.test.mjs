@@ -32,3 +32,10 @@ test('discovery watchlist renders agent evidence using textContent',()=>{
  assert.match(app,/document\.createElement\('details'\)/);
  assert.match(app,/line\.textContent=a\.name\+' · '\+a\.status/);
 });
+
+test('manual radar and event analysis check quota before billable requests',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.equal((app.match(/quotaLeft</g)||[]).length,2);
+ assert.match(app,/quotaLeft<1\)throw Error\('Cuota OddsPapi agotada/);
+ assert.match(app,/quotaLeft<2\)throw Error\('Quedan '\+quotaLeft/);
+});
