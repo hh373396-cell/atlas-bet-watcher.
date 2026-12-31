@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- function keyPart(value){return String(value===null||value===undefined?'':value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()}
+ function keyPart(value){return String(value===null||value===undefined?'':value).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase()}
  function analyze(rows=[],thresholdPct=8){
   const hasValue=value=>value!==null&&value!==undefined&&String(value).trim()!=='';
   const eligible=rows.filter(x=>x&&x.active===true&&x.fresh===true&&x.mapped===true&&hasValue(x.book)&&hasValue(x.market)&&hasValue(x.period)&&hasValue(x.outcome)&&Number.isFinite(Number(x.price))&&Number(x.price)>1&&Number.isFinite(Date.parse(x.changedAt||'')));
@@ -16,17 +16,15 @@
   const comparable=[],anomalies=[];
   for(const [key,bookMap] of groups){
    const entries=[...bookMap.values()];conflictingBookQuotes+=entries.filter(x=>x.conflict).length;
-   const quotes=entries.filter(x=>!x.conflict).map(x=>x.quote).sort((a,b)=>Date.parse(a.changedAt)-Date.parse(b.changedAt));
+   const quotes=entries.filter(x=>!x.conflict).map(x=>x.quote);
    if(quotes.length<3)continue;
-   const skew=Date.parse(quotes.at(-1).changedAt)-Date.parse(quotes[0].changedAt);
-   if(skew>30000)continue;
-   comparable.push({key,books:quotes.length,skewMs:skew});
+   comparable.push({key,books:quotes.length,snapshot:'single_odds_response'});
    const prices=quotes.map(x=>Number(x.price)).sort((a,b)=>a-b),mid=Math.floor(prices.length/2);
    const median=prices.length%2?prices[mid]:(prices[mid-1]+prices[mid])/2;
-   for(const q of quotes){const deviation=(Number(q.price)/median-1)*100;if(Math.abs(deviation)>=thresholdPct)anomalies.push({q,median,deviation,skewMs:skew,books:quotes.length})}
+   for(const q of quotes){const deviation=(Number(q.price)/median-1)*100;if(Math.abs(deviation)>=thresholdPct)anomalies.push({q,median,deviation,books:quotes.length,snapshot:'single_odds_response'})}
   }
   anomalies.sort((a,b)=>Math.abs(b.deviation)-Math.abs(a.deviation));
-  return{eligibleQuotes:eligible.length,comparableGroups:comparable.length,anomalies,thresholdPct,requiredBooks:3,maxTimestampSkewMs:30000,conflictingBookQuotes};
+  return{eligibleQuotes:eligible.length,comparableGroups:comparable.length,anomalies,thresholdPct,requiredBooks:3,snapshotComparable:true,conflictingBookQuotes};
  }
  root.AtlasMarket={analyze};
 })(globalThis);
