@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const root=new URL('../../',import.meta.url);
+test('multisport preview loads all dependencies before release 5 app',()=>{
+ const html=readFileSync(new URL('../../v2/ATLAS_BET_WATCHER_2_RELEASE_5.html',import.meta.url),'utf8');
+ const expected=['model-release.js','agents.js','discovery-agents.js','market-audit.js','value-audit.js','event-match.js','connection-security.js','openfootball-adapter.js','app-release5.js'];
+ let last=-1;for(const name of expected){const i=html.indexOf('<script src="'+name+'" defer></script>');assert.ok(i>last,'missing or out-of-order script '+name);last=i}
+ assert.ok(html.includes('id="discover-markets"'));assert.ok(html.includes('id="discovery-results"'));
+});
+test('multi-sport scanner obeys account sport entitlements and rotates with a daily cap',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.match(app,/S\.allowedSportIds\.includes\(Number\(x\.sportId\)\)/);
+ assert.match(app,/atlas_discovery_day/);assert.match(app,/atlas_discovery_cursor/);
+ assert.match(app,/Math\.min\(2,Math\.floor\(remaining\/2\)\)/);
+ assert.match(app,/api\('\/api\/account'\)/);
+});
+test('multi-sport scanner requires comparable prices and never authorizes betting',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.match(app,/AtlasMarket\.analyze\(rows\)/);assert.match(app,/AtlasDiscovery\.review/);
+ const agents=readFileSync(new URL('../../v2/discovery-agents.js',import.meta.url),'utf8');
+ assert.match(agents,/status:'NO_BET'/);assert.match(agents,/WATCHLIST/);
+});
+test('manual radar date range stays below OddsPapi 48-hour contract',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.match(app,/Date\.parse\(endUtc\)-Date\.parse\(startUtc\)>=48\*3600000/);
+});
