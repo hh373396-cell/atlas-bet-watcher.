@@ -12,10 +12,10 @@
 
 ## Data integrity
 - [ ] Fixture identity, participants, competition and start time validated.
-- [ ] Provider source, retrievedAt and source timestamp preserved.
+- [ ] Provider source, retrieval time and source timestamp preserved; malformed timestamps and timestamps more than five minutes in the future are rejected.
 - [ ] Duplicate events merged without conflating different events.
 - [ ] Odds match event, market, selection, period and line.
-- [ ] Suspended, inactive, stale, malformed or timestamp-less prices rejected.
+- [ ] Suspended/inactive prices and malformed or timestamp-less prices rejected; an old `changedAt` alone is not treated as stale when all OddsPapi active flags are true.
 - [ ] Provider coverage and quota limitations visible.
 - [ ] No unverified injury, lineup, referee or player information appears.
 
@@ -103,7 +103,7 @@
 ## Comparación Atlas vs mercado (valor teórico 1X2)
 - [ ] Solo compara el mercado de fútbol 1X2 a tiempo reglamentario (`marketType=1x2`, `period=fulltime`, línea 0, sin prop de jugador).
 - [ ] Las tres selecciones local/empate/visitante deben proceder del mismo operador y del mismo ID de mercado.
-- [ ] Las tres cuotas deben estar activas, recientes, mapeadas y con marcas temporales dentro de 30 segundos.
+- [ ] Las tres cuotas deben estar activas y mapeadas, proceder de la misma respuesta OddsPapi y tener `changedAt` válido; se rechazan marcas temporales más de cinco minutos en el futuro. No se descartan cuotas activas solo por llevar horas sin cambiar.
 - [ ] Rechaza resultados desconocidos, incompletos, duplicados conflictivos o probabilidades Atlas inválidas.
 - [ ] Calcula cuota justa como `1 / probabilidad Atlas` y EV bruto como `(probabilidad Atlas × cuota decimal − 1) × 100`.
 - [ ] Expone margen implícito y hora de cada selección; no mezcla operadores para construir una terna artificial.
@@ -126,3 +126,10 @@
 - [ ] Scanner output is a watchlist, never a bet instruction or stake recommendation.
 - [ ] Device-local daily cap, quota-exhausted and provider-restricted states are tested on iPhone Safari.
 - [ ] Preview 5 does not replace BUILD4 or production v1.3.3 before acceptance.
+
+
+## Preview hosting and release gate
+- [ ] A separate HTTPS preview host is configured for the v2 branch; do not switch the existing production GitHub Pages source.
+- [ ] Release 5 HTML and its local dependencies load from that preview host.
+- [ ] Preview Worker CORS origin matches the actual preview hostname before connection testing.
+- [ ] Real API smoke tests, quota checks and iPhone Safari/PWA layout tests pass before any production merge or Pages change.
