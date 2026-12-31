@@ -37,7 +37,7 @@ No pongas ninguna de estas claves en archivos del repositorio ni en el chat.
 El registro de Wrangler mostrará la dirección pública del Worker llamado `atlas-bet-watcher-api`, con formato `https://atlas-bet-watcher-api.<subdominio-de-cuenta>.workers.dev`. Copia esa URL exacta y guárdala. La aplicación rechaza cualquier otro Worker o dominio para impedir que el token de Atlas se envíe a un endpoint ajeno.
 
 ## 5. Conectar la aplicación de prueba
-Abre el archivo ATLAS_BET_WATCHER_2_RELEASE_BUILD4.html desde la rama v2-build mediante un alojamiento HTTPS de prueba, introduce la URL del Worker y el mismo ATLAS_ACCESS_TOKEN. La versión de producción v1.3.3 permanece intacta.
+Abre el archivo ATLAS_BET_WATCHER_2_RELEASE_5.html desde la rama v2-build mediante un alojamiento HTTPS de prueba, introduce la URL del Worker y el mismo ATLAS_ACCESS_TOKEN. Pulsa primero «Probar conexión» para cargar el catálogo de deportes habilitados. La nueva sección «Descubrir mercados» explora hasta dos deportes por día, según cuota disponible. La versión de producción v1.3.3 permanece intacta.
 
 ## Límites importantes
 - Sin APISPORTS_KEY, Atlas puede usar el histórico abierto CC0 2025/26 para LaLiga, Premier League, Bundesliga, Serie A y Ligue 1. Solo se activa si la competición y ambos equipos coinciden; otras ligas quedan bloqueadas.
@@ -45,3 +45,11 @@ Abre el archivo ATLAS_BET_WATCHER_2_RELEASE_BUILD4.html desde la rama v2-build m
 - La primera descarga de una temporada puede consumir varias consultas; las páginas se almacenan en caché durante 12 horas y se espacian para respetar el límite por minuto.
 - No se realizan apuestas automáticas.
 - No se publica v2 en el dominio principal hasta superar pruebas con datos reales y validación del modelo.
+
+
+## Exploración multideporte y cuota
+- El radar usa exclusivamente los `sport_ids` de la suscripción activa.
+- La exploración multideporte rota por deportes y limita cada ejecución a dos; solo se puede ejecutar una vez al día desde el mismo dispositivo.
+- Antes de consultar eventos/cuotas, Atlas lee el saldo de solicitudes. Si no queda cuota suficiente, se detiene.
+- El plan gratuito de OddsPapi publica 250 solicitudes facturables al mes. Evita pulsar repetidamente «Buscar eventos» y «Analizar» si no es necesario.
+- Los resultados son una lista de vigilancia de cobertura y posibles discrepancias; no son apuestas recomendadas. El modelo predictivo validado solo está disponible para fútbol cuando supera sus controles.
