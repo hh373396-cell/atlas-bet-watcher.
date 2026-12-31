@@ -8,7 +8,7 @@
   for(const q of eligible){
    const key=[q.market,q.period,q.handicap,q.outcome,q.player].map(keyPart).join('|');
    if(!groups.has(key))groups.set(key,new Map());
-   const books=groups.get(key),bookKey=keyPart(hasValue(q.cloneOf)?q.cloneOf:q.book),old=books.get(bookKey),time=Date.parse(q.changedAt);
+   const books=groups.get(key),bookKey=keyPart(hasValue(q.canonicalBook)?q.canonicalBook:(hasValue(q.cloneOf)?q.cloneOf:q.book)),old=books.get(bookKey),time=Date.parse(q.changedAt);
    if(!old)books.set(bookKey,{quote:q,conflict:false});
    else if(time>Date.parse(old.quote.changedAt))books.set(bookKey,{quote:q,conflict:false});
    else if(time===Date.parse(old.quote.changedAt)&&Number(q.price)!==Number(old.quote.price))old.conflict=true;
