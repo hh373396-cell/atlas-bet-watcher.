@@ -28,11 +28,13 @@ Desde Safari en el iPhone:
 
 No pongas ninguna de estas claves en archivos del repositorio ni en el chat.
 
-## 4. Desplegar el Worker de prueba
-1. Abre la pestaña Actions del repositorio.
-2. Selecciona Deploy Atlas v2 Worker.
-3. Pulsa Run workflow, selecciona la rama v2-build y escribe exactamente DEPLOY-V2 en el campo de confirmación.
-4. Espera a que termine. Si falla, abre el registro del paso fallido; no repitas el despliegue hasta corregir el error.
+## 4. Desplegar el Worker de prueba (solo con autorización)
+
+**No lo ejecutes todavía.** El workflow de despliegue está en la rama `v2-build`, no en la rama predeterminada. GitHub solo permite iniciar `workflow_dispatch` cuando el archivo existe en la rama predeterminada; no hay que fusionar este PR para desbloquearlo.
+
+Cuando Cloudflare esté recuperado, los secretos estén configurados y el propietario autorice expresamente el despliegue, se creará una etiqueta `atlas-v2-preview-deploy-AAAA-MM-DD-HHMM` sobre el commit actual de `v2-build`. Esa etiqueta inicia el workflow. Antes de desplegar, el propio workflow comprueba que la etiqueta apunta al último commit de `v2-build` y valida los secretos obligatorios. No se crea esa etiqueta ni se despliega nada sin autorización expresa.
+
+Si en el futuro el workflow ya está disponible en la rama predeterminada, también podrá ejecutarse desde Actions eligiendo `v2-build` y escribiendo `DEPLOY-V2`.
 
 El registro de Wrangler mostrará la dirección pública del Worker llamado `atlas-bet-watcher-api`, con formato `https://atlas-bet-watcher-api.<subdominio-de-cuenta>.workers.dev`. Copia esa URL exacta y guárdala. La aplicación rechaza cualquier otro Worker o dominio para impedir que el token de Atlas se envíe a un endpoint ajeno.
 
