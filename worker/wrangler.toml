@@ -5,3 +5,6 @@ workers_dev = true
 
 [observability]
 enabled = true
+
+[vars]
+ATLAS_ALLOWED_ORIGINS = "https://hh373396-cell.github.io"
