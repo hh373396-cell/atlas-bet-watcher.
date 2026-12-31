@@ -6,17 +6,33 @@ on:
         description: "Type DEPLOY-V2 to deploy the v2 preview Worker"
         required: true
         type: string
+  push:
+    tags:
+      - 'atlas-v2-preview-deploy-*'
 permissions:
   contents: read
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/v2-build' && inputs.confirm_branch == 'DEPLOY-V2'
+    if: (github.ref == 'refs/heads/v2-build' && inputs.confirm_branch == 'DEPLOY-V2') || startsWith(github.ref, 'refs/tags/atlas-v2-preview-deploy-')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Verify preview tag points to current v2-build head
+        if: startsWith(github.ref, 'refs/tags/atlas-v2-preview-deploy-')
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/v2-build:refs/remotes/origin/v2-build
+          expected="$(git rev-parse refs/remotes/origin/v2-build)"
+          actual="$(git rev-parse HEAD)"
+          if [ "$actual" != "$expected" ]; then
+            echo "Deployment tag must point to the current v2-build head." >&2
+            exit 1
+          fi
       - name: Validate required secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
