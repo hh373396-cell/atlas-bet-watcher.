@@ -13,3 +13,13 @@ test('rejects unknown football routes without upstream fetch',async()=>{const or
 test('proxies predictions with API-Sports key in header, not query string',async()=>{const original=globalThis.fetch;let called;globalThis.fetch=async(url,options)=>{called={url:String(url),options};return new Response(JSON.stringify({response:[{predictions:{percent:{home:'45%',draw:'30%',away:'25%'}}}]}),{status:200,headers:{'Content-Type':'application/json'}})};try{const r=await worker.fetch(req('/api/football/predictions?fixture=12345'),env);assert.equal(r.status,200);assert.match(called.url,/predictions\?fixture=12345/);assert.equal(new URL(called.url).searchParams.has('key'),false);assert.equal(called.options.headers['x-apisports-key'],sportsKey);assert.equal((await r.json()).response.length,1)}finally{globalThis.fetch=original}});
 test('redacts provider key if an upstream error echoes it',async()=>{const original=globalThis.fetch;globalThis.fetch=async()=>new Response('error '+sportsKey,{status:500});try{const r=await worker.fetch(req('/api/football/status'),env);assert.equal((await r.text()).includes(sportsKey),false)}finally{globalThis.fetch=original}});
 test('validates team statistics parameters',async()=>{const r=await worker.fetch(req('/api/football/teams-statistics?league=39&season=2026'),env);assert.equal(r.status,400)});
+
+test('rejects fixture discovery windows of 48 hours or more',async()=>{
+ const r=await worker.fetch(req('/api/fixtures?sportId=10&from=2026-12-31T00:00:00Z&to=2027-01-02T00:00:00Z'),env);
+ assert.equal(r.status,400);
+});
+test('serves the live sports catalogue from OddsPapi',async()=>{
+ const original=globalThis.fetch;let called;
+ globalThis.fetch=async(url)=>{called=String(url);return new Response(JSON.stringify([{sportId:15,sportName:'Ice Hockey',slug:'ice-hockey'}]),{status:200,headers:{'Content-Type':'application/json'}})};
+ try{const r=await worker.fetch(req('/api/sports'),env),d=await r.json();assert.equal(r.status,200);assert.equal(d[0].sportId,15);assert.match(called,/\/v4\/sports\?/)}finally{globalThis.fetch=original}
+});
