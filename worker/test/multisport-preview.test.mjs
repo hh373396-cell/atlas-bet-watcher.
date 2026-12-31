@@ -52,3 +52,10 @@ test('quote extraction does not mistake an old unchanged price for a stale price
  assert.match(app,/fresh:Number\.isFinite\(Date\.parse\(p\.changedAt\|\|''\)\)/);
  assert.doesNotMatch(app,/120000/);
 });
+
+test('preview labels active quotes without claiming last-change recency',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.match(app,/Activa · hora válida/);
+ assert.match(app,/grupo recibido en una misma respuesta de OddsPapi/);
+ assert.doesNotMatch(app,/x\.skewMs/);
+});
