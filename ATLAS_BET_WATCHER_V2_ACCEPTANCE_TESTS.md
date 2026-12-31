@@ -109,3 +109,20 @@
 - [ ] Expone margen implícito y hora de cada selección; no mezcla operadores para construir una terna artificial.
 - [ ] Solo muestra la comparación cuando el supervisor devuelve WATCH; cualquier otro veredicto bloquea el cálculo.
 - [ ] La salida es un indicador experimental, no una recomendación ni garantía; muestra limitaciones de calibración, liquidación, costes y límites.
+
+
+## Multi-sport discovery preview 5
+- [ ] Sport selector is populated from OddsPapi's live sport catalogue.
+- [ ] Only sport IDs in the active subscription's `sport_ids` are queried.
+- [ ] Discovery rotates across entitled sports and scans no more than two per device-local day.
+- [ ] Account request usage is checked before discovery; insufficient remaining quota stops the scan before billable requests.
+- [ ] Catalog caching and sequential requests respect provider rate limits.
+- [ ] Fixture scan uses a UTC window under 48 hours when filtering by sport and dates.
+- [ ] Each scanned sport returns only real upcoming fixtures with `hasOdds=true`.
+- [ ] One candidate per scanned sport is checked against current prices and exact market metadata.
+- [ ] Only comparable groups with at least three active, fresh, mapped quotes and timestamp skew <=30 seconds contribute to the watchlist.
+- [ ] Price outliers are review-only, never called confirmed bookmaker errors or positive expected value.
+- [ ] Non-football sports remain unmodelled until independent sport-specific historical data and validation exist.
+- [ ] Scanner output is a watchlist, never a bet instruction or stake recommendation.
+- [ ] Device-local daily cap, quota-exhausted and provider-restricted states are tested on iPhone Safari.
+- [ ] Preview 5 does not replace BUILD4 or production v1.3.3 before acceptance.
