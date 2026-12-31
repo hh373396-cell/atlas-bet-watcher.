@@ -65,3 +65,12 @@ A separate deterministic discovery team now complements the football event revie
 The scan rotates through the sport IDs included in the active OddsPapi subscription, at most two sports per day on this device. It reads the account quota before querying and uses a conservative request budget. The free OddsPapi plan currently documents 250 billable requests per month; account and historical-odds endpoints are non-billable, while sports, markets, fixtures and odds endpoints consume quota. Catalog responses are cached by the Worker. A scan is skipped when the remaining budget is insufficient. A device-local daily cap is a UX safeguard, not a shared account-wide lock.
 
 This is user-triggered discovery, not a background service. Cloudflare Cron, durable scan history and push notifications are not yet enabled. No agent claims to be continuously working when no scan is running.
+
+
+## Bookmaker identity and clone-aware evidence
+
+The Worker exposes the OddsPapi `/v4/bookmakers` catalogue through a server-side `/api/bookmakers` route. The catalogue is cached for 24 hours; the provider API key never reaches the browser.
+
+Release 5 resolves each bookmaker's `cloneOf` relation to its canonical ancestor, including multi-hop chains. The market audit groups clone skins under that canonical source before applying the three-source minimum. Conflicting same-timestamp prices anywhere inside one clone family invalidate that canonical source for the affected selection. The audit reports raw provider quote rows separately from canonicalized eligible quote rows; discovery ranking uses the canonicalized count so clone-heavy events do not gain artificial coverage.
+
+This is a best-effort identity control based on OddsPapi's published clone metadata. It reduces known duplicate feeds but does not prove that every remaining bookmaker is an independent upstream data source. Any detected outlier remains a review signal, not a confirmed pricing error or betting edge.
