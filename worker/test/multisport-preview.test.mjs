@@ -37,14 +37,14 @@ test('manual radar and event analysis check quota before billable requests',()=>
  const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
  assert.equal((app.match(/quotaLeft</g)||[]).length,2);
  assert.match(app,/quotaLeft<1\)throw Error\('Cuota OddsPapi agotada/);
- assert.match(app,/quotaLeft<2\)throw Error\('Quedan '\+quotaLeft/);
+ assert.match(app,/quotaLeft<3\)throw Error\('Quedan '\+quotaLeft/);
 });
 
 test('discovery performs one account quota read and reserves catalogue cost conservatively',()=>{
  const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
  const start=app.indexOf('async function discoverMarkets'),end=app.indexOf("$('open').onclick",start),scan=app.slice(start,end);
  assert.equal((scan.match(/api\('\/api\/account'\)/g)||[]).length,1);
- assert.match(scan,/expectedCatalogCost=\(S\.sports\.length\?0:1\)\+1/);
+ assert.match(scan,/expectedCatalogCost=\(S\.sports\.length\?0:1\)\+\(S\.bookmakerMap\?0:1\)\+1/);
 });
 
 test('quote extraction does not mistake an old unchanged price for a stale price',()=>{
@@ -73,3 +73,5 @@ test('release 5 HTML applies the same restrictive CSP and loads only local scrip
  assert.equal((html.match(/<script(?![^>]*\bsrc=)[^>]*>/gi)||[]).length,0);
  assert.equal((html.match(/\son[a-z]+=/gi)||[]).length,0);
 });
+
+test('bookmaker catalogue is loaded and clone metadata is passed into quote audit',()=>{const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');assert.match(app,/api\('\/api\/bookmakers'\)/);assert.match(app,/cloneOf:bookMeta\?\.cloneOf\|\|null/);assert.match(app,/loadBookmakers\(\)/)});
