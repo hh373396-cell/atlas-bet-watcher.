@@ -67,3 +67,14 @@ Do not assume it provides full historical team-level data, injuries, referee dat
 - OddsPapi v4 documentation: https://oddspapi.io/en/docs
 - API-FOOTBALL official pricing and coverage: https://www.api-football.com/
 - SportScore developer terms and API coverage: https://sportscore.com/developers/
+
+
+## 4. OpenFootball — historical football results (CC0)
+Repository: https://github.com/openfootball/football.json
+License: CC0 1.0 Universal (public domain dedication). The v2 Worker fetches a pinned commit rather than a moving branch: `f27dcbef681db2c3195f9def62316ce497278781`, snapshot date 2026-05-26.
+
+The current fallback includes only 2025/26 first-division results for Spain (`es.1.json`), England (`en.1.json`), Germany (`de.1.json`), Italy (`it.1.json`) and France (`fr.1.json`). Direct file inspection found 365, 353, 294, 344 and 282 completed results respectively. Unplayed/incomplete rows are ignored. The source has no player, injury, lineup or referee data. The 2026/27 files are not used as current evidence because their upstream snapshot is stale; the model only uses the pinned 2025/26 season as the immediately preceding season for 2026/27 events.
+
+Use: historical team/competition results for the experimental football Poisson model when API-Football is unavailable or its free historical range is too old. The adapter requires an explicit supported competition and both selected teams in that same competition. It blocks other competitions rather than guessing. The dataset is not a live fixtures/odds source; OddsPapi remains required for event radar and prices.
+
+Attribution: openfootball/football.json, CC0 1.0 Universal. Worker route is pinned to the source commit and cached for 24 hours.

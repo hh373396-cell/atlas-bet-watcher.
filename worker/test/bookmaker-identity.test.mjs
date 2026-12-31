@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../../v2/bookmaker-identity.js';
+const build=globalThis.AtlasBookmakerIdentity.buildMap;
+test('maps a bookmaker to its own canonical slug',()=>{const m=build([{slug:'book-a',bookmakerName:'Book A'}]);assert.equal(m.get('book-a').canonicalBook,'book-a');assert.equal(m.get('book a').canonicalBook,'book-a')});
+test('resolves a direct clone to its original bookmaker',()=>{const m=build([{slug:'book-a',bookmakerName:'Book A'},{slug:'book-a-es',bookmakerName:'Book A ES',cloneOf:'book-a'}]);assert.equal(m.get('book-a-es').canonicalBook,'book-a')});
+test('resolves multi-hop clone chains to the root slug',()=>{const m=build([{slug:'root',bookmakerName:'Root'},{slug:'clone-1',bookmakerName:'Clone One',cloneOf:'root'},{slug:'clone-2',bookmakerName:'Clone Two',cloneOf:'clone-1'}]);assert.equal(m.get('clone-2').canonicalBook,'root')});
+test('fails closed when a clone parent is absent from the catalogue',()=>{const m=build([{slug:'orphan',bookmakerName:'Orphan',cloneOf:'unknown-root'}]);assert.equal(m.get('orphan').canonicalBook,null)});
+test('fails closed for cyclic clone metadata',()=>{const m=build([{slug:'a',bookmakerName:'A',cloneOf:'b'},{slug:'b',bookmakerName:'B',cloneOf:'a'}]);assert.equal(m.get('a').canonicalBook,null);assert.equal(m.get('b').canonicalBook,null)});
+test('resolves cloneOf by bookmaker name as well as slug',()=>{const m=build([{slug:'root',bookmakerName:'Root Book'},{slug:'child',bookmakerName:'Child',cloneOf:'Root Book'}]);assert.equal(m.get('child').canonicalBook,'root')});
+test('normalizes accented names and whitespace for lookup',()=>{const m=build([{slug:'cafe',bookmakerName:'Café Book'}]);assert.equal(m.get('cafe book').canonicalBook,'cafe')});
