@@ -2,8 +2,8 @@
  'use strict';
  function keyPart(value){return String(value===null||value===undefined?'':value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()}
  function analyze(rows=[],thresholdPct=8){
-  const hasValue=value=>value!==null&&value!==undefined&&String(value).trim()!=='';
-  const eligible=rows.filter(x=>x&&x.active===true&&x.fresh===true&&x.mapped===true&&hasValue(x.book)&&hasValue(x.market)&&hasValue(x.period)&&hasValue(x.outcome)&&Number.isFinite(Number(x.price))&&Number(x.price)>1&&Number.isFinite(Date.parse(x.changedAt||'')));
+  const hasValue=value=>value!==null&&value!==undefined&&String(value).trim()!=='';const validTime=value=>{const t=Date.parse(value||'');return Number.isFinite(t)&&t<=Date.now()+300000};
+  const eligible=rows.filter(x=>x&&x.active===true&&x.fresh===true&&x.mapped===true&&hasValue(x.book)&&hasValue(x.market)&&hasValue(x.period)&&hasValue(x.outcome)&&Number.isFinite(Number(x.price))&&Number(x.price)>1&&validTime(x.changedAt));
   const groups=new Map();let conflictingBookQuotes=0;
   for(const q of eligible){
    const key=[q.market,q.period,q.handicap,q.outcome,q.player].map(keyPart).join('|');
