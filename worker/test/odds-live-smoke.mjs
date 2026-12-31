@@ -85,8 +85,12 @@ console.log("Casas en catálogo: " + catalog.length);
 console.log("bet365 / Winamax autorizadas: " + entitledTargets.map(x => x.name + '=' + (x.entitled ? 'sí' : 'no')).join(' · '));
 console.log("Casas devueltas en el evento: " + Object.keys(books).length);
 console.log("Precios por casa: " + Object.entries(pricesByBook).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>n + '=' + c).join(', '));
+const bySlug = new Map(catalog.map(x => [String(x.slug || '').toLowerCase(), x]));
+function rootBook(slug, seen = new Set()) { const key = String(slug || '').toLowerCase(), row = bySlug.get(key); if (!row?.cloneOf) return key; const parent = String(row.cloneOf).toLowerCase(); if (seen.has(parent)) return parent; seen.add(parent); return bySlug.has(parent) ? rootBook(parent, seen) : parent; }
+const independentRoots = new Set(Object.keys(books).map(rootBook));
 const clones = catalog.filter(x => x.cloneOf && Object.prototype.hasOwnProperty.call(books, x.slug));
-console.log("Clones presentes en el evento: " + (clones.length ? clones.map(x => x.slug + '→' + x.cloneOf).join(', ') : 'ninguno'));
+console.log("Fuentes independientes estimadas tras resolver cadenas cloneOf: " + independentRoots.size);
+console.log("Clones presentes en el evento: " + (clones.length ? clones.length : 'ninguno'));
 console.log("Precios activos válidos: " + activePrices);
 console.log("Hora del evento: " + selected.fixture.startTime);
 if (!Object.keys(books).length || !activePrices) throw new Error("La API respondió, pero no devolvió precios activos utilizables.");
