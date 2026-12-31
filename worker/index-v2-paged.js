@@ -39,7 +39,7 @@ export default{async fetch(req,env){
   else if(u.pathname==='/api/fixtures'){
    const sport=u.searchParams.get('sportId')||'',from=u.searchParams.get('from')||'',to=u.searchParams.get('to')||'';
    if(!/^\d+$/.test(sport)||!validUtcInstant(from)||!validUtcInstant(to))return json({error:'Parámetros de eventos no válidos (ISO UTC).'},400);
-   const a=Date.parse(from),b=Date.parse(to);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b-a>7*86400000+3600000)return json({error:'Intervalo máximo siete días.'},400);
+   const a=Date.parse(from),b=Date.parse(to);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b-a>=48*3600000)return json({error:'El intervalo debe ser inferior a 48 horas.'},400);
    path='/v4/fixtures';p.set('sportId',sport);p.set('from',from);p.set('to',to);p.set('statusId','0');p.set('hasOdds','true');p.set('language','es');
   }else if(u.pathname==='/api/odds'){
    const id=u.searchParams.get('fixtureId')||'';if(!/^[A-Za-z0-9_-]{4,100}$/.test(id))return json({error:'Fixture ID no válido.'},400);
