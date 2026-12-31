@@ -26,3 +26,9 @@ test('manual radar date range stays below OddsPapi 48-hour contract',()=>{
  const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
  assert.match(app,/Date\.parse\(endUtc\)-Date\.parse\(startUtc\)>=48\*3600000/);
 });
+
+test('discovery watchlist renders agent evidence using textContent',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.match(app,/document\.createElement\('details'\)/);
+ assert.match(app,/line\.textContent=a\.name\+' · '\+a\.status/);
+});
