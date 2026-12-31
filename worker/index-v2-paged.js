@@ -43,6 +43,7 @@ export default{async fetch(req,env){
   if(u.pathname==='/api/account')path='/v4/account';
   else if(u.pathname==='/api/sports'){path='/v4/sports';p.set('language','es');ttl=86400;cacheKey=new Request('https://atlas-cache/sports-es-v2')}
   else if(u.pathname==='/api/markets'){path='/v4/markets';p.set('language','es');cacheKey=new Request('https://atlas-cache/markets-es-v2')}
+  else if(u.pathname==='/api/bookmakers'){path='/v4/bookmakers';cacheKey=new Request('https://atlas-cache/bookmakers-v2');ttl=86400}
   else if(u.pathname==='/api/fixtures'){
    const sport=u.searchParams.get('sportId')||'',from=u.searchParams.get('from')||'',to=u.searchParams.get('to')||'';
    if(!/^\d+$/.test(sport)||!validUtcInstant(from)||!validUtcInstant(to))return out({error:'Parámetros de eventos no válidos (ISO UTC).'},400);
