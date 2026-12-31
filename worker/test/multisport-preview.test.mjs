@@ -39,3 +39,10 @@ test('manual radar and event analysis check quota before billable requests',()=>
  assert.match(app,/quotaLeft<1\)throw Error\('Cuota OddsPapi agotada/);
  assert.match(app,/quotaLeft<2\)throw Error\('Quedan '\+quotaLeft/);
 });
+
+test('discovery performs one account quota read and reserves catalogue cost conservatively',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ const start=app.indexOf('async function discoverMarkets'),end=app.indexOf("$('open').onclick",start),scan=app.slice(start,end);
+ assert.equal((scan.match(/api\('\/api\/account'\)/g)||[]).length,1);
+ assert.match(scan,/expectedCatalogCost=\(S\.sports\.length\?0:1\)\+1/);
+});
