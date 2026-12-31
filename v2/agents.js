@@ -24,7 +24,7 @@
    redOk?'Intento de refutación superado: rangos, intervalos, tasas y métricas tienen consistencia básica.':'El auditor ha encontrado probabilidades, intervalos Monte Carlo/bootstrap, tasas o métricas incoherentes; exige revisar el pronóstico.',true));
   const marketOk=Number(q.active)>=3&&Number(q.mapped)>=3&&Number(q.comparableGroups)>=1;
   agents.push(mk('Agente de integridad del mercado',marketOk,
-   marketOk?q.active+' cuotas activas; '+q.mapped+' con metadatos; '+q.comparableGroups+' grupos comparables con al menos tres precios.':'No hay al menos un grupo de mercado comparable con tres precios activos, recientes y correctamente mapeados. No se confirma ninguna falla.',true));
+   marketOk?q.active+' cuotas activas; '+q.mapped+' con metadatos; '+q.comparableGroups+' grupos comparables con al menos tres precios.':'No hay al menos un grupo de mercado comparable con tres precios activos, con hora válida y correctamente mapeados. No se confirma ninguna falla.',true));
   agents.push(mk('Agente de riesgo y cumplimiento',true,
    'Sin colocación automática de apuestas; sin garantías; los bloqueos y la revisión humana prevalecen.'));
   const dataBlocked=agents.some(x=>x.blocker&&x.status==='BLOCKED'&&['Agente de integridad y procedencia','Agente estadístico','Agente auditor adversarial','Agente de integridad del mercado'].includes(x.name));
