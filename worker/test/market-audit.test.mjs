@@ -18,3 +18,5 @@ test('uses the newest quote from a bookmaker when timestamps differ',()=>{const 
 test('normalizes metadata whitespace and case before grouping',()=>{const r=analyze([q('A',2,'2026-12-22T12:00:00Z',{market:' 1X2 ',period:'ft',outcome:' HOME '}),q('B',2.1),q('C',2.2)]);assert.equal(r.comparableGroups,1)});
 
 test('normalizes accented bookmaker labels before counting independent sources',()=>{const r=analyze([q('Café',2),q('Cafe',2.4),q('Book B',2.1),q('Book C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.conflictingBookQuotes,1)});
+
+test('rejects quote timestamps more than five minutes in the future',()=>{const future=new Date(Date.now()+3600000).toISOString();const r=analyze([q('A',2,future),q('B',2.1),q('C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.eligibleQuotes,2)});
