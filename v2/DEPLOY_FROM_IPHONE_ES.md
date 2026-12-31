@@ -38,8 +38,13 @@ Si en el futuro el workflow ya está disponible en la rama predeterminada, tambi
 
 El registro de Wrangler mostrará la dirección pública del Worker llamado `atlas-bet-watcher-api`, con formato `https://atlas-bet-watcher-api.<subdominio-de-cuenta>.workers.dev`. Copia esa URL exacta y guárdala. La aplicación rechaza cualquier otro Worker o dominio para impedir que el token de Atlas se envíe a un endpoint ajeno.
 
-## 5. Conectar la aplicación de prueba
-Abre el archivo ATLAS_BET_WATCHER_2_RELEASE_5.html desde la rama v2-build mediante un alojamiento HTTPS de prueba, introduce la URL del Worker y el mismo ATLAS_ACCESS_TOKEN. Pulsa primero «Probar conexión» para cargar el catálogo de deportes habilitados. La nueva sección «Descubrir mercados» explora hasta dos deportes por día, según cuota disponible. La versión de producción v1.3.3 permanece intacta.
+## 5. Alojar y conectar la aplicación de prueba
+
+**La vista previa web todavía no está publicada.** GitHub Pages de este repositorio sirve la rama `main`; no abras la URL de producción esperando encontrar la rama `v2-build`, y no cambies el origen de Pages porque eso afectaría al sitio actual.
+
+Antes de probar el Worker, hay que habilitar un alojamiento HTTPS separado para los archivos de `v2-build` (por ejemplo, un proyecto Cloudflare Pages independiente o un repositorio Pages de vista previa). La política CORS del Worker debe permitir exactamente el origen HTTPS elegido; no debe abrirse a `*`. Esta preparación no está hecha y queda como parte del despliegue de vista previa, no como una prueba superada.
+
+Cuando exista ese alojamiento, abre `v2/ATLAS_BET_WATCHER_2_RELEASE_5.html`, introduce la URL del Worker y el mismo `ATLAS_ACCESS_TOKEN`. Pulsa primero «Probar conexión» para cargar el catálogo de deportes habilitados. La nueva sección «Descubrir mercados» explora hasta dos deportes por día, según cuota disponible. La versión de producción v1.3.3 permanece intacta.
 
 ## Límites importantes
 - Sin APISPORTS_KEY, Atlas puede usar el histórico abierto CC0 2025/26 para LaLiga, Premier League, Bundesliga, Serie A y Ligue 1. Solo se activa si la competición y ambos equipos coinciden; otras ligas quedan bloqueadas.
