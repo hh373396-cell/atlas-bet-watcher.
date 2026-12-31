@@ -65,3 +65,11 @@ test('quote extraction rejects implausibly future timestamps but accepts unchang
  assert.match(app,/t<=Date\.now\(\)\+300000/);
  assert.doesNotMatch(app,/120000/);
 });
+
+test('release 5 HTML applies the same restrictive CSP and loads only local scripts',()=>{
+ const html=readFileSync(new URL('../../v2/ATLAS_BET_WATCHER_2_RELEASE_5.html',import.meta.url),'utf8');
+ assert.match(html,/<meta http-equiv="Content-Security-Policy" content="[^\"]*script-src 'self'/);
+ assert.match(html,/connect-src 'self' https:\/\/\*\.workers\.dev/);
+ assert.equal((html.match(/<script(?![^>]*\\bsrc=)[^>]*>/gi)||[]).length,0);
+ assert.equal((html.match(/\\son[a-z]+=/gi)||[]).length,0);
+});
