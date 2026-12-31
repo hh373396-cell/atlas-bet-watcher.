@@ -77,3 +77,8 @@ This is a best-effort identity control based on OddsPapi's published clone metad
 
 
 The bookmaker identity resolver is fail-closed. It accepts a canonical source only when the bookmaker is present in the official catalogue and every `cloneOf` link resolves to a catalogue entry ending at a non-clone root. Missing parents and cyclic clone metadata produce no canonical identity; those quote rows remain visible as raw provider data but are excluded from independent-source counts, comparable groups, anomaly flags and discovery ranking.
+
+
+## ATLAS MINI
+
+The in-app mini panel displays only the latest verified connection, discovery, or event-analysis result. It summarizes canonical verified bookmaker coverage, comparable market groups and possible anomalies. It is not an operating-system overlay, does not monitor other apps, and does not run in the background. The activity log records actual operations from the current app session.
