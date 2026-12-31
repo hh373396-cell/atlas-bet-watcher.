@@ -41,7 +41,7 @@
 
 ## Candidate gates
 - [ ] All outcome definitions and settlement rules match.
-- [ ] Odds freshness and cross-outcome timestamp skew validated.
+- [ ] Odds freshness is determined from active bookmaker/market/selection flags and valid source timestamps; last-change age alone does not mark a quote stale.
 - [ ] De-vig method documented.
 - [ ] Expected value includes uncertainty/error buffer.
 - [ ] WATCH/PASS/INSUFFICIENT DATA reason is recorded.
@@ -59,7 +59,7 @@
 
 ## Detector de fallas / anomalías
 - [ ] Detects price differences only for exactly matched event/market/period/line/selection definitions.
-- [ ] Rejects stale, suspended, inactive, malformed, incomplete or timestamp-skewed quotes.
+- [ ] Rejects suspended, inactive, malformed or incomplete quotes; accepts quiet active prices with older last-change timestamps.
 - [ ] Distinguishes outlier/feed error from confirmed market discrepancy.
 - [ ] Any arbitrage calculation includes all outcomes, rounding and known costs/limits.
 - [ ] Every alert includes evidence, source, timestamp, calculation and status.
@@ -83,7 +83,7 @@
 - [ ] Statistical agent verifies at least 1,000 scenarios, bounded probabilities and 1X2 normalization.
 - [ ] Model-validation agent requires at least 100 chronological cases and improvement on both Brier score and log-loss.
 - [ ] Red-team agent rejects invalid confidence intervals, probability ranges, expected-goal rates and inconsistent metrics.
-- [ ] Market agent requires at least three fresh, active and metadata-matched prices within a comparable group.
+- [ ] Market agent requires at least three active and metadata-matched prices in the same OddsPapi response; quiet prices are not discarded only because their last change is old.
 - [ ] Missing market coverage cannot be described as a confirmed price error or betting edge.
 - [ ] Supervisor returns only WATCH, PASS or INSUFFICIENT_DATA; there is no BET state.
 - [ ] Any failed evidence gate is visible with its reason and cannot be bypassed by an LLM.
@@ -120,7 +120,7 @@
 - [ ] Fixture scan uses a UTC window under 48 hours when filtering by sport and dates.
 - [ ] Each scanned sport returns only real upcoming fixtures with `hasOdds=true`.
 - [ ] One candidate per scanned sport is checked against current prices and exact market metadata.
-- [ ] Only comparable groups with at least three active, fresh, mapped quotes and timestamp skew <=30 seconds contribute to the watchlist.
+- [ ] Only comparable groups with at least three active, mapped quotes returned in the same OddsPapi response contribute to the watchlist; last-change age/skew is not used as a stale signal.
 - [ ] Price outliers are review-only, never called confirmed bookmaker errors or positive expected value.
 - [ ] Non-football sports remain unmodelled until independent sport-specific historical data and validation exist.
 - [ ] Scanner output is a watchlist, never a bet instruction or stake recommendation.
