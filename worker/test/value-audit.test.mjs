@@ -13,3 +13,5 @@ test('accepts quiet active prices with different last-change times but rejects c
 test('rejects invalid model probability vectors',()=>assert.equal(analyze({...p,home:.8},trio()).status,'INVALID_MODEL_PROBABILITIES'));
 
 test('represents zero model probability without infinite fair odds',()=>{const r=analyze({home:1,draw:0,away:0},trio());assert.equal(r.groups[0].selections.draw.fairOdds,null);assert.equal(r.groups[0].selections.draw.expectedValuePct,-100)});
+
+test('rejects value-comparison quotes with timestamps more than five minutes in the future',()=>{const future=new Date(Date.now()+3600000).toISOString();const rows=trio().map(x=>({...x,changedAt:future}));assert.equal(analyze(p,rows).groups.length,0)});
