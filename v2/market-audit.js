@@ -13,10 +13,10 @@
    else if(time>Date.parse(old.quote.changedAt))books.set(bookKey,{quote:q,conflict:false});
    else if(time===Date.parse(old.quote.changedAt)&&Number(q.price)!==Number(old.quote.price))old.conflict=true;
   }
-  const comparable=[],anomalies=[];
+  const comparable=[],anomalies=[];let independentEligibleQuotes=0;
   for(const [key,bookMap] of groups){
    const entries=[...bookMap.values()];conflictingBookQuotes+=entries.filter(x=>x.conflict).length;
-   const quotes=entries.filter(x=>!x.conflict).map(x=>x.quote);
+   const quotes=entries.filter(x=>!x.conflict).map(x=>x.quote);independentEligibleQuotes+=quotes.length;
    if(quotes.length<3)continue;
    comparable.push({key,books:quotes.length,snapshot:'single_odds_response'});
    const prices=quotes.map(x=>Number(x.price)).sort((a,b)=>a-b),mid=Math.floor(prices.length/2);
@@ -24,7 +24,7 @@
    for(const q of quotes){const deviation=(Number(q.price)/median-1)*100;if(Math.abs(deviation)>=thresholdPct)anomalies.push({q,median,deviation,books:quotes.length,snapshot:'single_odds_response'})}
   }
   anomalies.sort((a,b)=>Math.abs(b.deviation)-Math.abs(a.deviation));
-  return{eligibleQuotes:eligible.length,comparableGroups:comparable.length,anomalies,thresholdPct,requiredBooks:3,snapshotComparable:true,conflictingBookQuotes};
+  return{eligibleQuotes:eligible.length,independentEligibleQuotes,comparableGroups:comparable.length,anomalies,thresholdPct,requiredBooks:3,snapshotComparable:true,conflictingBookQuotes};
  }
  root.AtlasMarket={analyze};
 })(globalThis);
