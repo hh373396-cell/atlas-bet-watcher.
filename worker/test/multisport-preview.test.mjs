@@ -46,3 +46,9 @@ test('discovery performs one account quota read and reserves catalogue cost cons
  assert.equal((scan.match(/api\('\/api\/account'\)/g)||[]).length,1);
  assert.match(scan,/expectedCatalogCost=\(S\.sports\.length\?0:1\)\+1/);
 });
+
+test('quote extraction does not mistake an old unchanged price for a stale price',()=>{
+ const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');
+ assert.match(app,/fresh:Number\.isFinite\(Date\.parse\(p\.changedAt\|\|''\)\)/);
+ assert.doesNotMatch(app,/120000/);
+});
