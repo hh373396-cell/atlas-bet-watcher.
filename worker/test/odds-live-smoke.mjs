@@ -87,7 +87,7 @@ console.log("Casas devueltas en el evento: " + Object.keys(books).length);
 console.log("Precios por casa: " + Object.entries(pricesByBook).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>n + '=' + c).join(', '));
 const bySlug = new Map(catalog.map(x => [String(x.slug || '').toLowerCase(), x]));
 function rootBook(slug, seen = new Set()) { const key = String(slug || '').toLowerCase(), row = bySlug.get(key); if (!row?.cloneOf) return key; const parent = String(row.cloneOf).toLowerCase(); if (seen.has(parent)) return parent; seen.add(parent); return bySlug.has(parent) ? rootBook(parent, seen) : parent; }
-const independentRoots = new Set(Object.keys(books).map(rootBook));
+const independentRoots = new Set(Object.keys(books).map(slug => rootBook(slug)));
 const clones = catalog.filter(x => x.cloneOf && Object.prototype.hasOwnProperty.call(books, x.slug));
 console.log("Fuentes independientes estimadas tras resolver cadenas cloneOf: " + independentRoots.size);
 console.log("Clones presentes en el evento: " + (clones.length ? clones.length : 'ninguno'));
