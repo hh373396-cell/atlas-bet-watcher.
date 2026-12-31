@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const root=new URL('../../',import.meta.url);
 test('multisport preview loads all dependencies before release 5 app',()=>{
  const html=readFileSync(new URL('../../v2/ATLAS_BET_WATCHER_2_RELEASE_5.html',import.meta.url),'utf8');
- const expected=['model-release.js','agents.js','discovery-agents.js','market-audit.js','value-audit.js','event-match.js','connection-security.js','openfootball-adapter.js','app-release5.js'];
+ const expected=['model-release.js','agents.js','discovery-agents.js','market-audit.js','value-audit.js','event-match.js','connection-security.js','bookmaker-identity.js','openfootball-adapter.js','app-release5.js'];
  let last=-1;for(const name of expected){const i=html.indexOf('<script src="'+name+'" defer></script>');assert.ok(i>last,'missing or out-of-order script '+name);last=i}
  assert.ok(html.includes('id="discover-markets"'));assert.ok(html.includes('id="discovery-results"'));
 });
@@ -75,3 +75,6 @@ test('release 5 HTML applies the same restrictive CSP and loads only local scrip
 });
 
 test('bookmaker catalogue is loaded and clone metadata is passed into quote audit',()=>{const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');assert.match(app,/api\('\/api\/bookmakers'\)/);assert.match(app,/cloneOf:bookMeta\?\.cloneOf\|\|null/);assert.match(app,/loadBookmakers\(\)/)});
+
+test('Atlas Mini shows only the latest verified result and states its background limitation',()=>{const html=readFileSync(new URL('../../v2/ATLAS_BET_WATCHER_2_RELEASE_5.html',import.meta.url),'utf8');const app=readFileSync(new URL('../../v2/app-release5.js',import.meta.url),'utf8');assert.ok(html.includes('id="live-mini-summary"'));assert.match(html,/No supervisa otras apps ni ejecuta análisis en segundo plano/);assert.match(app,/miniSummary\('Último análisis/);assert.match(app,/miniSummary\('Radar · /)});
+test('release 5 loads bookmaker identity resolver before app and exposes verified-source label',()=>{const html=readFileSync(new URL('../../v2/ATLAS_BET_WATCHER_2_RELEASE_5.html',import.meta.url),'utf8');assert.ok(html.indexOf('bookmaker-identity.js')<html.indexOf('app-release5.js'));assert.ok(html.includes('Fuentes verificadas'))});
