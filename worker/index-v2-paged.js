@@ -1,8 +1,9 @@
 function corsFor(req,env){
  const allowed=String(env.ATLAS_ALLOWED_ORIGINS||'https://hh373396-cell.github.io').split(',').map(x=>x.trim()).filter(x=>/^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(x));
  const origin=req.headers.get('Origin')||'';
- const selected=allowed.includes(origin)?origin:(allowed[0]||'https://hh373396-cell.github.io');
- return {'Access-Control-Allow-Origin':selected,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'X-Atlas-Access, Accept','Access-Control-Max-Age':'86400','Vary':'Origin'};
+ const headers={'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'X-Atlas-Access, Accept','Access-Control-Max-Age':'86400','Vary':'Origin'};
+ if(!origin||allowed.includes(origin))if(origin)headers['Access-Control-Allow-Origin']=origin;
+ return headers;
 }
 function json(data,status=200,extra={},cors={}){return new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra}})}
 function same(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}
