@@ -79,7 +79,7 @@ export function runAgentPipeline(input = {}) {
       }
     }
     if (anomalies.length) {
-      findings.push(...anomalies.map(a=>({...a,status:'WATCH'})));
+      findings.push(...anomalies.map(a=>({...a,status:'ANOMALY_REVIEW',actionable:false})));
       trace.push(audit('ANOMALY_DETECTOR','WATCH','Posibles precios atípicos; requieren confirmación independiente.',{eventId:event.eventId,count:anomalies.length}));
     } else {
       trace.push(audit('ANOMALY_DETECTOR','COMPLETED','No se detectó una discrepancia que supere los filtros.',{eventId:event.eventId}));
