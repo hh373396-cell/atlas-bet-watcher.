@@ -25,3 +25,5 @@ test('does not count a bookmaker clone as an independent source',()=>{const r=an
 test('conflicting prices from a bookmaker and its clone are excluded together',()=>{const r=analyze([q('Book A',2),q('Book A ES',2.4,'2026-12-22T12:00:00Z',{cloneOf:'Book A'}),q('Book B',2.1),q('Book C',2.2)]);assert.equal(r.comparableGroups,0);assert.equal(r.conflictingBookQuotes,1)});
 
 test('resolves transitive bookmaker clone chains to one independent source',()=>{const r=analyze([q('Root Book',2),q('Clone One',2.05,'2026-12-22T12:00:01Z',{canonicalBook:'Root Book'}),q('Clone Two',2.1,'2026-12-22T12:00:02Z',{canonicalBook:'Root Book'}),q('Book B',2.2)]);assert.equal(r.comparableGroups,0)});
+
+test('reports canonical eligible quote count separately from raw clone entries',()=>{const r=analyze([q('Book A',2),q('Book A ES',2.05,'2026-12-22T12:00:01Z',{canonicalBook:'Book A'}),q('Book B',2.1),q('Book C',2.2)]);assert.equal(r.eligibleQuotes,4);assert.equal(r.independentEligibleQuotes,3);assert.equal(r.comparableGroups,1)});
