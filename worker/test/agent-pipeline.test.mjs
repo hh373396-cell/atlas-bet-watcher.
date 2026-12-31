@@ -41,3 +41,13 @@ test('unconfirmed price anomalies are review-only, never WATCH recommendations',
  assert.equal(r.findings.some(x=>x.status==='WATCH'),false);
  assert.equal(r.status,'INSUFFICIENT_DATA');
 });
+
+test('ignores malformed null quote and forecast records',()=>{
+ const r=runAgentPipeline({now,events:[event],quotes:[null,quote('A',2.2),quote('B',2.21)],forecasts:[null,forecast]});
+ assert.equal(r.findings.some(x=>x.modelVersion==='m1'),true);
+});
+test('rejects market comparisons when required contract fields are missing',()=>{
+ const incomplete={...quote('A',2.2),period:''};
+ const r=runAgentPipeline({now,events:[event],quotes:[incomplete,quote('B',2.21)],forecasts:[forecast]});
+ assert.equal(r.findings[0].status,'INSUFFICIENT_DATA');
+});
