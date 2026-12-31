@@ -11,7 +11,7 @@ These are auditable software agents, not independent LLM instances. They need no
 3. **Model validation reviewer** — requires at least 100 chronological backtest cases and improvement over a simple historical-frequency baseline on both Brier score and log-loss.
 4. **Probability calibration reviewer** — reports expected calibration error (ECE) against the historical-frequency baseline and blocks a materially worse calibration profile.
 5. **Adversarial red-team auditor** — tries to falsify the forecast by checking probability ranges, confidence intervals, expected-goal rates and backtest metric integrity.
-6. **Market integrity reviewer** — requires at least one group of three or more fresh, active prices mapped to the same market, period, line/handicap and selection, from one OddsPapi odds response, with active bookmaker, market and selection flags and valid source timestamps. A quiet price may be hours old without being stale.
+6. **Market integrity reviewer** — requires at least one group of three or more active prices with valid source timestamps, mapped to the same market, period, line/handicap and selection, from one OddsPapi odds response, with active bookmaker, market and selection flags and valid source timestamps. A quiet price may be hours old without being stale.
 7. **Risk and compliance reviewer** — prohibits automated bet placement, guaranteed-return language and bypassing failed gates.
 8. **Supervisor** — aggregates the seven specialist reviewers and returns only WATCH, PASS or INSUFFICIENT_DATA.
 
@@ -57,7 +57,7 @@ A separate deterministic discovery team now complements the football event revie
 
 - **SCOUT** checks that the fixture ID, sport, participants, start time and provider odds flag are present.
 - **DATA AUDITOR** checks that actual quote rows were returned.
-- **ODDS HUNTER** ranks market coverage only when the market audit finds comparable groups with at least three active, fresh, correctly mapped prices from one OddsPapi odds response; last-change timestamps are not treated as freshness because unchanged active prices can legitimately be old.
+- **ODDS HUNTER** ranks market coverage only when the market audit finds comparable groups with at least three active, correctly mapped prices with valid timestamps from one OddsPapi odds response; last-change timestamps are not treated as freshness because unchanged active prices can legitimately be old.
 - **ANOMALY DETECTOR** flags possible price outliers for review; it does not call them confirmed mistakes or positive expected value.
 - **SPORT ANALYST** identifies whether a sport has a model path. The current independently researched forecast path is football only; other sports remain unmodelled and cannot be promoted to a bet candidate.
 - **RISK MANAGER** always returns NO_BET for the discovery scan. Its output is a watchlist for subsequent individual analysis, not a wagering instruction.
