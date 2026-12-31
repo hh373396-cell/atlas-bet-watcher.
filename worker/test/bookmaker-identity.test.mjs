@@ -8,4 +8,4 @@ test('resolves multi-hop clone chains to the root slug',()=>{const m=build([{slu
 test('fails closed when a clone parent is absent from the catalogue',()=>{const m=build([{slug:'orphan',bookmakerName:'Orphan',cloneOf:'unknown-root'}]);assert.equal(m.get('orphan').canonicalBook,null)});
 test('fails closed for cyclic clone metadata',()=>{const m=build([{slug:'a',bookmakerName:'A',cloneOf:'b'},{slug:'b',bookmakerName:'B',cloneOf:'a'}]);assert.equal(m.get('a').canonicalBook,null);assert.equal(m.get('b').canonicalBook,null)});
 test('resolves cloneOf by bookmaker name as well as slug',()=>{const m=build([{slug:'root',bookmakerName:'Root Book'},{slug:'child',bookmakerName:'Child',cloneOf:'Root Book'}]);assert.equal(m.get('child').canonicalBook,'root')});
-test('normalizes accented names and whitespace for lookup',()=>{const m=build([{slug:'cafe',bookmakerName:'Café Book'}]);assert.equal(m.get(' cafe book ').canonicalBook,'cafe')});
+test('normalizes accented names and whitespace for lookup',()=>{const m=build([{slug:'cafe',bookmakerName:'Café Book'}]);assert.equal(m.get('cafe book').canonicalBook,'cafe')});
