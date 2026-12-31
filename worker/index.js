@@ -1,5 +1,7 @@
+import { runAgentPipeline } from './agents/pipeline.js';
+
 const cors={
- 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS',
+ 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS',
  'Access-Control-Allow-Headers':'X-Atlas-Access, Accept','Access-Control-Max-Age':'86400','Vary':'Origin'
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}})}
@@ -7,10 +9,33 @@ function sameSecret(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!=
 function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))}
 export default {async fetch(request,env){
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
- if(request.method!=='GET')return json({error:'Método no permitido.'},405);
+ if(!['GET','POST'].includes(request.method))return json({error:'Método no permitido.'},405);
  if(!env.ATLAS_ACCESS_TOKEN)return json({error:'Falta el secreto ATLAS_ACCESS_TOKEN.'},503);
  if(!sameSecret(request.headers.get('X-Atlas-Access')||'',env.ATLAS_ACCESS_TOKEN))return json({error:'No autorizado.'},401);
- const incoming=new URL(request.url),p=new URLSearchParams();let url='',provider='odds',cacheKey=null,cacheTtl=21600;
+ const incoming=new URL(request.url);
+ if(incoming.pathname==='/api/agents'&&request.method==='GET'){
+  return json({service:'ATLAS Betting Intelligence',mode:'orchestrated-agent-pipeline',execution:'on-demand',agents:[
+   {id:'SCOUT',role:'Inventario y deduplicación de eventos',status:'ready'},
+   {id:'DATA_AUDITOR',role:'Vigencia, identidad y contrato de mercado',status:'ready'},
+   {id:'ODDS_INTELLIGENCE',role:'Comparación de cuotas y probabilidades implícitas',status:'ready'},
+   {id:'SPORT_ANALYST',role:'Contexto estadístico específico por deporte',status:'data-dependent'},
+   {id:'FORECAST_LAB',role:'Pronósticos solo con modelos validados',status:'blocked-until-validated-model'},
+   {id:'ANOMALY_DETECTOR',role:'Detección de precios atípicos',status:'ready'},
+   {id:'RED_TEAM',role:'Contraanálisis y vetos',status:'ready'},
+   {id:'RISK_MANAGER',role:'Filtros conservadores de riesgo',status:'ready'},
+   {id:'ATLAS_CENTRAL',role:'Coordinación y elaboración de informes',status:'ready'}
+  ],limits:{automaticBetPlacement:false,backgroundExecution:false,paidServices:false},message:'Los agentes se ejecutan al solicitar una evaluación. No se simula actividad en segundo plano.'});
+ }
+ if(incoming.pathname==='/api/agents/evaluate'&&request.method==='POST'){
+  const length=Number(request.headers.get('content-length')||0);
+  if(length>262144)return json({error:'Solicitud demasiado grande (máximo 256 KB).'},413);
+  let input;try{const raw=await request.text();if(raw.length>262144)return json({error:'Solicitud demasiado grande (máximo 256 KB).'},413);input=JSON.parse(raw)}catch{return json({error:'JSON no válido.'},400)}
+  if(!input||typeof input!=='object'||Array.isArray(input))return json({error:'El cuerpo debe ser un objeto JSON.'},400);
+  for(const field of ['events','quotes','forecasts'])if(input[field]!=null&&(!Array.isArray(input[field])||input[field].length>1000))return json({error:field+' debe ser una lista de hasta 1.000 elementos.'},400);
+  try{return json(runAgentPipeline(input))}catch{return json({error:'No se pudo completar la evaluación.'},422)}
+ }
+ if(request.method==='POST')return json({error:'Ruta POST no disponible.'},404);
+ const p=new URLSearchParams();let url='',provider='odds',cacheKey=null,cacheTtl=21600;
  if(incoming.pathname.startsWith('/api/football/')){
   provider='football';if(!env.APISPORTS_KEY)return json({error:'Falta configurar APISPORTS_KEY en Cloudflare.'},503);
   const route=incoming.pathname.slice('/api/football/'.length),num=k=>{const v=incoming.searchParams.get(k)||'';return /^\d+$/.test(v)?v:null};
