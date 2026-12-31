@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../../v2/discovery-agents.js';
+const review=globalThis.AtlasDiscovery.review;
+const fixture={fixtureId:'id-12345',sportId:15,sportName:'Hockey sobre hielo',participant1Name:'A',participant2Name:'B',tournamentName:'League',startTime:'2027-01-01T18:00:00Z',hasOdds:true};
+test('discovery scout requires real fixture identity and odds flag',()=>{assert.equal(review({fixture:{...fixture,hasOdds:false},rows:[{}],marketAudit:{comparableGroups:1}}).verdict,'INSUFFICIENT_DATA')});
+test('odds hunter requires comparable groups before watchlist',()=>{assert.equal(review({fixture,rows:[{},{}],marketAudit:{eligibleQuotes:20,comparableGroups:0}}).verdict,'INSUFFICIENT_DATA')});
+test('possible anomalies are warnings, not confirmed errors or bets',()=>{const r=review({fixture,rows:[{},{}],marketAudit:{eligibleQuotes:12,comparableGroups:2,anomalies:[{},{}]}});assert.equal(r.verdict,'WATCHLIST');assert.equal(r.possibleAnomalies,2);assert.equal(r.agents.find(x=>x.name==='ANOMALY DETECTOR').status,'REVIEW');assert.equal(r.agents.find(x=>x.name==='RISK MANAGER').status,'NO_BET')});
+test('ranking prefers evidence coverage, not anomaly count',()=>{const a=review({fixture,rows:[{}],marketAudit:{eligibleQuotes:15,comparableGroups:2,anomalies:[{},{},{}]}});const b=review({fixture:{...fixture,fixtureId:'id-67890'},rows:[{}],marketAudit:{eligibleQuotes:20,comparableGroups:3,anomalies:[]}});assert.equal(globalThis.AtlasDiscovery.rank([a,b])[0].eventId,'id-67890')});
+test('non-football sports are not assigned an unvalidated forecast',()=>{const r=review({fixture,rows:[{}],marketAudit:{eligibleQuotes:12,comparableGroups:1}});assert.equal(r.agents.find(x=>x.name==='SPORT ANALYST').status,'MODEL_NOT_VALIDATED')});
